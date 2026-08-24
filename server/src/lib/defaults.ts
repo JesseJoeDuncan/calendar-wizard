@@ -29,7 +29,7 @@ export const DEFAULT_THEME: CalendarTheme = {
   },
 };
 
-export const DEFAULT_RUNTIME_RATING_STYLE: RuntimeRatingStyle = { offsetX: 0, offsetY: 0, scale: 1, opacity: 0.85, dropShadow: true, dropShadowOpacity: 0.5 };
+export const DEFAULT_RUNTIME_RATING_STYLE: RuntimeRatingStyle = { offsetX: 0, offsetY: 0, scale: 1, opacity: 0.85, dropShadowOpacity: 0.5 };
 export const DEFAULT_DATE_STYLE: DateTextStyle = { opacity: 1, dropShadowOpacity: 0.6, numberKerning: 0 };
 
 export const DEFAULT_TITLE_TEXT_STYLE: TitleTextStyle = {
@@ -39,7 +39,7 @@ export const DEFAULT_TITLE_TEXT_STYLE: TitleTextStyle = {
   kerning: 0,
   lineSpacing: 1.08,
   justify: "left",
-  dropShadow: true,
+  dropShadowOpacity: 0.6,
   offsetX: 0,
   offsetY: 0,
 };

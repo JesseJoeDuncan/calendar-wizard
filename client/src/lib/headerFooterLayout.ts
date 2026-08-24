@@ -1,5 +1,5 @@
 import { CANVAS_H, CANVAS_W, FOOTER_H } from "./calendarGeometry";
-import type { CalendarHeaderFooter, EchoLayerStyle, FooterShapeVariant, HeaderFooterElementId, HeaderFooterElementStyle, SeasonTitleStyle } from "../types/calendar";
+import type { CalendarHeaderFooter, EchoLayerStyle, FooterShapeVariant, HeaderFooterElementId, HeaderFooterElementStyle, Season, SeasonTitleStyle } from "../types/calendar";
 
 const ASSET_BASE = "/assets/header-footer";
 
@@ -57,17 +57,23 @@ export const SEASON_TITLE_ANCHOR = { x: 258, y: 78 };
 export function defaultSeasonTitleStyle(): SeasonTitleStyle {
   return {
     visible: true,
-    offsetX: 0,
-    offsetY: 0,
-    scale: 1,
-    kerning: 0,
-    echoSpread: 1,
+    ...FACTORY_SEASON_TITLE_LAYOUTS.Custom,
+    echoSpread: 0.5,
     frontColor: "#1d6579",
     echo1Color: "#dce2ea",
     echo2Color: "#e8c14c",
     echo3Color: "#dd7b6c",
   };
 }
+
+/** Season title placement/scale/kerning — varies by season, like the palette (see userDefaults.ts's getDefaultSeasonTitleLayout, which layers a per-browser saved override on top of this factory default). */
+export const FACTORY_SEASON_TITLE_LAYOUTS: Record<Season, Pick<SeasonTitleStyle, "offsetX" | "offsetY" | "scale" | "kerning">> = {
+  Summer: { offsetX: 36.5, offsetY: -4, scale: 1.22, kerning: 0 },
+  Fall: { offsetX: 66, offsetY: -7.5, scale: 1.39, kerning: 1 },
+  Spring: { offsetX: 40, offsetY: 0, scale: 1.13, kerning: 2.5 },
+  Winter: { offsetX: 39.5, offsetY: -7.5, scale: 1.21, kerning: 2.5 },
+  Custom: { offsetX: 46.5, offsetY: 0, scale: 1.07, kerning: 2 },
+};
 
 export const HEADER_FOOTER_ELEMENT_IDS: HeaderFooterElementId[] = [
   "sundayNightText",
@@ -97,13 +103,29 @@ export const HEADER_FOOTER_ELEMENT_LABELS: Record<HeaderFooterElementId, string>
   domainText: "TheOnyxTheatre.com text",
 };
 
-function defaultElementStyle(color: string, echo?: EchoLayerStyle): HeaderFooterElementStyle {
-  return { visible: true, color, offsetX: 0, offsetY: 0, scale: 1, ...(echo ? { echo } : {}) };
+function defaultElementStyle(color: string, offset: { offsetX: number; offsetY: number; scale: number }, echo?: EchoLayerStyle): HeaderFooterElementStyle {
+  return { visible: true, color, ...offset, ...(echo ? { echo } : {}) };
 }
 
 export function defaultQrCodeEcho(): EchoLayerStyle {
-  return { echoSpread: 1, echo1Color: "#dce2ea", echo2Color: "#e8c14c", echo3Color: "#dd7b6c" };
+  return { echoSpread: 0.65, echo1Color: "#dce2ea", echo2Color: "#e8c14c", echo3Color: "#dd7b6c" };
 }
+
+// Position/scale nudges dialed in from the guide's raw anchors — everything else about an element
+// (which asset, its color, whether it echoes) is set elsewhere in this file.
+const ELEMENT_LAYOUT: Record<HeaderFooterElementId, { offsetX: number; offsetY: number; scale: number }> = {
+  sundayNightText: { offsetX: 0, offsetY: 0, scale: 1 },
+  onyxLogo: { offsetX: 41, offsetY: 0, scale: 1 },
+  footerShape: { offsetX: 0, offsetY: -23, scale: 1 },
+  nevadaTheatreText: { offsetX: 0, offsetY: -11.5, scale: 1 },
+  nevadaTheatreLogo: { offsetX: -1.5, offsetY: -1, scale: 0.9 },
+  doorsShowtimeText: { offsetX: 0, offsetY: -13, scale: 1 },
+  allAgesText: { offsetX: 6.5, offsetY: 9.5, scale: 0.94 },
+  ticketPriceText: { offsetX: 0, offsetY: -15, scale: 1.09 },
+  qrArrow: { offsetX: 9, offsetY: 5, scale: 1 },
+  qrCode: { offsetX: 27.5, offsetY: -9.5, scale: 0.86 },
+  domainText: { offsetX: 48, offsetY: 3, scale: 0.69 },
+};
 
 // Every element but the footer shape is ink sitting on top of it (or on the page background), so
 // it defaults to black; the shape itself defaults to the guide's mid-gray so ink on top of it —
@@ -113,7 +135,7 @@ export function defaultHeaderFooter(): CalendarHeaderFooter {
   const elements = Object.fromEntries(
     HEADER_FOOTER_ELEMENT_IDS.map((id) => [
       id,
-      defaultElementStyle(id === "footerShape" ? "#8a8a8a" : "#000000", id === "qrCode" ? defaultQrCodeEcho() : undefined),
+      defaultElementStyle(id === "footerShape" ? "#8a8a8a" : "#000000", ELEMENT_LAYOUT[id], id === "qrCode" ? defaultQrCodeEcho() : undefined),
     ])
   ) as Record<HeaderFooterElementId, HeaderFooterElementStyle>;
   return { footerShapeVariant: "bumps", customElements: [], ...elements };

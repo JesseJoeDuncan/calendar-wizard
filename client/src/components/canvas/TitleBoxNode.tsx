@@ -139,8 +139,32 @@ export function TitleBoxNode({
   const runtimeFontSize = cardText.runtime.baseSize * title.runtimeStyle.scale;
   const runtimeX = x + w - cardText.runtime.marginX + title.runtimeStyle.offsetX;
   const runtimeY = y + h - cardText.runtime.marginY - ratingSize - 6 + title.runtimeStyle.offsetY;
-  const ratingCenterX = (cardText.rating.snapToRuntimeX ? runtimeX : x + w - cardText.runtime.marginX) - ratingSize / 2 + title.ratingStyle.offsetX;
+  // The runtime text is rotated -90° around (runtimeX, runtimeY); after that rotation its own
+  // "height" (fontSize) runs along +x from that pivot, so the text block's true visual center
+  // line sits at runtimeX + half its font size, not at runtimeX itself.
+  const runtimeCenterX = runtimeX + runtimeFontSize / 2;
+  const ratingCenterX = cardText.rating.snapToRuntimeX ? runtimeCenterX + title.ratingStyle.offsetX : x + w - cardText.runtime.marginX - ratingSize / 2 + title.ratingStyle.offsetX;
   const ratingCenterY = y + h - cardText.runtime.marginY - ratingSize / 2 + title.ratingStyle.offsetY;
+
+  // Badges and custom elements default to sitting between the base image and the date/title text
+  // (occluding only the image); each can opt in to occluding date and/or title text too. Since the
+  // date renders before the title in paint order below, "occludes title" alone is sufficient to
+  // land an element above both.
+  const extraLayers = [
+    ...title.badges.map((b, i) => ({ kind: "badge" as const, id: b.id, index: i, occludeDate: b.occludeDate ?? false, occludeTitle: b.occludeTitle ?? false, badge: b })),
+    ...title.customElements.map((el) => ({ kind: "custom" as const, id: el.id, occludeDate: el.occludeDate ?? false, occludeTitle: el.occludeTitle ?? false, element: el })),
+  ];
+  const layersBeforeDate = extraLayers.filter((l) => !l.occludeDate && !l.occludeTitle);
+  const layersAfterDate = extraLayers.filter((l) => l.occludeDate && !l.occludeTitle);
+  const layersAfterTitle = extraLayers.filter((l) => l.occludeTitle);
+
+  function renderLayer(l: (typeof extraLayers)[number]) {
+    return l.kind === "badge" ? (
+      <BadgeNode key={l.id} badge={l.badge} boxX={x} boxY={y} boxW={w} boxH={h} stackIndex={l.index} />
+    ) : (
+      <CustomElementNode key={l.id} element={l.element} anchorX={x + w / 2} anchorY={y + h / 2} />
+    );
+  }
 
   return (
     <>
@@ -154,7 +178,7 @@ export function TitleBoxNode({
         cornerRadius={cornerRadii}
         fill="#000000"
         listening={false}
-        shadowEnabled={cardShadow.enabled}
+        shadowEnabled
         shadowColor={cardShadow.color}
         shadowBlur={cardShadow.blur}
         shadowOpacity={cardShadow.opacity}
@@ -190,6 +214,8 @@ export function TitleBoxNode({
           />
         )}
 
+        {layersBeforeDate.map(renderLayer)}
+
         {title.dateVisible && (
           <>
             <Text
@@ -223,6 +249,8 @@ export function TitleBoxNode({
           </>
         )}
 
+        {layersAfterDate.map(renderLayer)}
+
         {hovered && interactive && !selected && <Rect x={x} y={y} width={w} height={h} fill="#ffffff" opacity={0.12} />}
 
         {title.ratingVisible && (
@@ -234,7 +262,6 @@ export function TitleBoxNode({
             rotation={-90}
             opacity={title.ratingStyle.opacity}
             color={cardText.rating.color}
-            dropShadow={title.ratingStyle.dropShadow}
             dropShadowColor={cardText.rating.dropShadowColor}
             dropShadowBlur={cardText.rating.dropShadowBlur}
             dropShadowOpacity={title.ratingStyle.dropShadowOpacity}
@@ -256,15 +283,17 @@ export function TitleBoxNode({
             lineHeightMultiplier={lineSpacing}
             justify={title.titleTextStyle.justify}
             color={cardText.title.color}
-            dropShadow={title.titleTextStyle.dropShadow}
             dropShadowColor={cardText.title.dropShadowColor}
             dropShadowBlur={cardText.title.dropShadowBlur}
+            dropShadowOpacity={title.titleTextStyle.dropShadowOpacity}
             verticalAlign="bottom"
             uppercase
             offsetX={title.titleTextStyle.offsetX}
             offsetY={title.titleTextStyle.offsetY}
           />
         )}
+
+        {layersAfterTitle.map(renderLayer)}
 
         {runtimeLabel && title.runtimeVisible && (
           <Text
@@ -282,14 +311,6 @@ export function TitleBoxNode({
             shadowOpacity={title.runtimeStyle.dropShadowOpacity}
           />
         )}
-
-        {title.badges.map((badge, i) => (
-          <BadgeNode key={badge.id} badge={badge} boxX={x} boxY={y} boxW={w} boxH={h} stackIndex={i} />
-        ))}
-
-        {title.customElements.map((el) => (
-          <CustomElementNode key={el.id} element={el} anchorX={x + w / 2} anchorY={y + h / 2} />
-        ))}
       </Group>
     </>
   );

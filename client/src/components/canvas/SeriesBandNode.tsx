@@ -27,7 +27,7 @@ export function SeriesBandNode({ geometry, series, radii, shadow }: Props) {
         w={w}
         h={h}
         cornerRadius={cornerRadius}
-        shadowEnabled={shadow.enabled}
+        shadowEnabled
         shadowColor={shadow.color}
         shadowBlur={shadow.blur}
         shadowOpacity={shadow.opacity}
@@ -49,6 +49,7 @@ export function SeriesBandNode({ geometry, series, radii, shadow }: Props) {
           justify={style.justify}
           color={style.textColor}
           opacity={style.opacity}
+          dropShadowOpacity={0}
           verticalAlign="middle"
           uppercase
           offsetX={style.offsetX}

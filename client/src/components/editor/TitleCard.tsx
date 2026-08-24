@@ -40,7 +40,7 @@ export function TitleCard({ title, series, selected, onChange, onSeriesChange, o
         </select>
       </div>
       <button className="tc-details-btn" onClick={onOpenDetails} title="Details">
-        <Icon name="edit" size={14} />
+        <Icon name="edit" size={14} /> Details
       </button>
     </div>
   );

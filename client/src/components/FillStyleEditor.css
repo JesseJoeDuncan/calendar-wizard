@@ -1,0 +1,85 @@
+.fse {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fse-type-row {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.fse-type-btn {
+  flex: 1;
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.fse-type-btn.sel {
+  background: var(--accent-soft);
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  color: var(--accent);
+}
+
+.fse-gradient-stops {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.fse-gradient-stops .hex-color-input {
+  min-width: 0;
+}
+
+.fse-gradient-preview {
+  height: 1.2rem;
+  border: 2px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  border-radius: var(--radius-sm);
+}
+
+.fse-image-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.fse-image-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fse-thumb {
+  width: 2.2rem;
+  height: 2.2rem;
+  object-fit: cover;
+  border: 2px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  border-radius: var(--radius-sm);
+  flex: none;
+}
+
+.fse-transform-row {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.fse-transform-row .del-btn {
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  background: var(--surface-2);
+}
+
+.fse-transform-row .del-btn.sel {
+  background: var(--accent-soft);
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  color: var(--accent);
+}

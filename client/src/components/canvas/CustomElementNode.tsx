@@ -34,6 +34,7 @@ export function CustomElementNode({ element, anchorX, anchorY }: Props) {
         fontSize={fontSize}
         fill={element.color ?? "#000000"}
         letterSpacing={element.kerning ?? 0}
+        rotation={element.rotation ?? 0}
         offsetX={width / 2}
         offsetY={fontSize / 2}
         listening={false}
@@ -49,5 +50,17 @@ function CustomImageElement({ element, x, y }: { element: CustomElementStyle; x:
   if (!img) return null;
   const width = img.width * element.scale;
   const height = img.height * element.scale;
-  return <KonvaImage image={img} x={x} y={y} width={width} height={height} offsetX={width / 2} offsetY={height / 2} listening={false} />;
+  return (
+    <KonvaImage
+      image={img}
+      x={x}
+      y={y}
+      width={width}
+      height={height}
+      rotation={element.rotation ?? 0}
+      offsetX={width / 2}
+      offsetY={height / 2}
+      listening={false}
+    />
+  );
 }

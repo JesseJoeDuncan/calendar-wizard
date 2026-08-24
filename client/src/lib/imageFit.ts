@@ -22,21 +22,25 @@ interface ComputeImageDrawRectArgs {
   scale: number;
   userOffsetX: number;
   userOffsetY: number;
-  rotation: 0 | 90 | 180 | 270;
+  /** Degrees, any value. */
+  rotation: number;
   flipHorizontal: boolean;
   flipVertical: boolean;
 }
 
 /**
- * Cover-fit an image over a box, accounting for a quarter-turn rotation and/or flip. At 90/270 the
- * rotated bounding box swaps width and height on screen, so the cover multiplier is computed
- * against the box's dimensions swapped too — otherwise a rotated image would leave gaps at the
- * box's edges instead of fully covering it, the same way the un-rotated case already does.
+ * Cover-fit an image over a box, accounting for an arbitrary rotation angle and/or flip. Rotating
+ * the image (rather than the box) means the image's bounding box — measured in the box's own axes
+ * — grows to `boxW*|cos|+boxH*|sin|` by `boxW*|sin|+boxH*|cos|` (the standard rotated-rectangle
+ * bounding-box formula). Scaling so the image covers THAT expanded footprint, instead of just
+ * boxW×boxH, is what keeps the box fully covered at any angle instead of only at 0/90/180/270.
  */
 export function computeImageDrawRect({ boxX, boxY, boxW, boxH, imgW, imgH, scale, userOffsetX, userOffsetY, rotation, flipHorizontal, flipVertical }: ComputeImageDrawRectArgs): ImageDrawRect {
-  const rotated90 = rotation === 90 || rotation === 270;
-  const targetW = rotated90 ? boxH : boxW;
-  const targetH = rotated90 ? boxW : boxH;
+  const rad = (rotation * Math.PI) / 180;
+  const cos = Math.abs(Math.cos(rad));
+  const sin = Math.abs(Math.sin(rad));
+  const targetW = boxW * cos + boxH * sin;
+  const targetH = boxW * sin + boxH * cos;
   const cover = Math.max(targetW / imgW, targetH / imgH) * scale;
   const width = imgW * cover;
   const height = imgH * cover;

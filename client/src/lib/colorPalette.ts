@@ -26,47 +26,161 @@ export const COLORABLE_ELEMENTS: { id: ColorableElementId; label: string }[] = [
 
 const BUILTIN_CATEGORY_IDS = ["primary", "secondary", "tertiary", "quaternary"];
 
-/** The default grouping of every colorable element under the 4 built-in categories. */
-const DEFAULT_ASSIGNMENTS: Record<ColorableElementId, string> = {
-  seasonTitleFront: "primary",
-  footerShape: "primary",
-  qrCodeEcho3: "primary",
-  sundayNightText: "secondary",
-  onyxLogo: "secondary",
-  seasonTitleEcho1: "secondary",
-  doorsShowtimeText: "secondary",
-  qrCodeEcho2: "secondary",
-  seasonTitleEcho2: "tertiary",
-  nevadaTheatreLogo: "tertiary",
-  nevadaTheatreText: "tertiary",
-  allAgesText: "tertiary",
-  ticketPriceText: "tertiary",
-  qrArrow: "tertiary",
-  domainText: "tertiary",
-  qrCodeFront: "tertiary",
-  seasonTitleEcho3: "quaternary",
-  qrCodeEcho1: "quaternary",
-  background: "quaternary",
+/** Each season's full factory palette — categories (including any added beyond the 4 built-in ones) and which category every colorable element is assigned to. Both vary independently per season. */
+const FACTORY_PALETTES: Record<Season, ColorPalette> = {
+  Fall: {
+    categories: [
+      { id: "primary", name: "Primary", color: "#79210e" },
+      { id: "secondary", name: "Secondary", color: "#f5d894" },
+      { id: "tertiary", name: "Tertiary", color: "#c48542" },
+      { id: "quaternary", name: "Quaternary", color: "#9dac53" },
+    ],
+    assignments: {
+      seasonTitleFront: "primary",
+      footerShape: "primary",
+      qrCodeEcho3: "tertiary",
+      sundayNightText: "secondary",
+      onyxLogo: "secondary",
+      seasonTitleEcho1: "secondary",
+      doorsShowtimeText: "secondary",
+      qrCodeEcho2: "secondary",
+      seasonTitleEcho2: "tertiary",
+      nevadaTheatreLogo: "tertiary",
+      nevadaTheatreText: "tertiary",
+      allAgesText: "tertiary",
+      ticketPriceText: "tertiary",
+      qrArrow: "tertiary",
+      domainText: "tertiary",
+      qrCodeFront: "primary",
+      seasonTitleEcho3: "quaternary",
+      qrCodeEcho1: "quaternary",
+      background: "tertiary",
+    },
+  },
+  Summer: {
+    categories: [
+      { id: "primary", name: "Primary", color: "#28729b" },
+      { id: "secondary", name: "Secondary", color: "#cbe0ef" },
+      { id: "tertiary", name: "Tertiary", color: "#f2d990" },
+      { id: "quaternary", name: "Quaternary", color: "#e39093" },
+      { id: "custom-1787537813167", name: "Color 5", color: "#db635d" },
+    ],
+    assignments: {
+      seasonTitleFront: "primary",
+      footerShape: "primary",
+      qrCodeEcho3: "primary",
+      sundayNightText: "secondary",
+      onyxLogo: "secondary",
+      seasonTitleEcho1: "secondary",
+      doorsShowtimeText: "secondary",
+      qrCodeEcho2: "primary",
+      seasonTitleEcho2: "tertiary",
+      nevadaTheatreLogo: "tertiary",
+      nevadaTheatreText: "tertiary",
+      allAgesText: "tertiary",
+      ticketPriceText: "tertiary",
+      qrArrow: "tertiary",
+      domainText: "tertiary",
+      qrCodeFront: "tertiary",
+      seasonTitleEcho3: "custom-1787537813167",
+      qrCodeEcho1: "custom-1787537813167",
+      background: "quaternary",
+    },
+  },
+  Spring: {
+    categories: [
+      { id: "primary", name: "Primary", color: "#f9f06f" },
+      { id: "secondary", name: "Secondary", color: "#aad8aa" },
+      { id: "tertiary", name: "Tertiary", color: "#755888" },
+      { id: "quaternary", name: "Quaternary", color: "#e193db" },
+    ],
+    assignments: {
+      seasonTitleFront: "primary",
+      footerShape: "primary",
+      qrCodeEcho3: "quaternary",
+      sundayNightText: "secondary",
+      onyxLogo: "secondary",
+      seasonTitleEcho1: "quaternary",
+      doorsShowtimeText: "quaternary",
+      qrCodeEcho2: "secondary",
+      seasonTitleEcho2: "tertiary",
+      nevadaTheatreLogo: "tertiary",
+      nevadaTheatreText: "tertiary",
+      allAgesText: "tertiary",
+      ticketPriceText: "tertiary",
+      qrArrow: "tertiary",
+      domainText: "tertiary",
+      qrCodeFront: "tertiary",
+      seasonTitleEcho3: "secondary",
+      qrCodeEcho1: "primary",
+      background: "tertiary",
+    },
+  },
+  Winter: {
+    categories: [
+      { id: "primary", name: "Primary", color: "#1f3c61" },
+      { id: "secondary", name: "Secondary", color: "#c1e2f3" },
+      { id: "tertiary", name: "Tertiary", color: "#8e99a1" },
+      { id: "quaternary", name: "Quaternary", color: "#7da4af" },
+      { id: "custom-1787538811986", name: "Color 5", color: "#696969" },
+    ],
+    assignments: {
+      seasonTitleFront: "primary",
+      footerShape: "primary",
+      qrCodeEcho3: "primary",
+      sundayNightText: "secondary",
+      onyxLogo: "secondary",
+      seasonTitleEcho1: "secondary",
+      doorsShowtimeText: "secondary",
+      qrCodeEcho2: "quaternary",
+      seasonTitleEcho2: "custom-1787538811986",
+      nevadaTheatreLogo: "tertiary",
+      nevadaTheatreText: "tertiary",
+      allAgesText: "tertiary",
+      ticketPriceText: "tertiary",
+      qrArrow: "tertiary",
+      domainText: "tertiary",
+      qrCodeFront: "secondary",
+      seasonTitleEcho3: "quaternary",
+      qrCodeEcho1: "custom-1787538811986",
+      background: "quaternary",
+    },
+  },
+  Custom: {
+    categories: [
+      { id: "primary", name: "Primary", color: "#f0dfb2" },
+      { id: "secondary", name: "Secondary", color: "#8a8a8a" },
+      { id: "tertiary", name: "Tertiary", color: "#000000" },
+      { id: "quaternary", name: "Quaternary", color: "#454545" },
+    ],
+    assignments: {
+      seasonTitleFront: "primary",
+      footerShape: "primary",
+      qrCodeEcho3: "primary",
+      sundayNightText: "secondary",
+      onyxLogo: "secondary",
+      seasonTitleEcho1: "secondary",
+      doorsShowtimeText: "secondary",
+      qrCodeEcho2: "quaternary",
+      seasonTitleEcho2: "tertiary",
+      nevadaTheatreLogo: "tertiary",
+      nevadaTheatreText: "tertiary",
+      allAgesText: "tertiary",
+      ticketPriceText: "tertiary",
+      qrArrow: "tertiary",
+      domainText: "tertiary",
+      qrCodeFront: "tertiary",
+      seasonTitleEcho3: "quaternary",
+      qrCodeEcho1: "secondary",
+      background: "quaternary",
+    },
+  },
 };
 
-/** Primary/Quaternary (the "accent" slots) vary by season; Secondary/Tertiary stay brand ink black. */
-const SEASON_ACCENT_COLORS: Record<Season, { primary: string; quaternary: string }> = {
-  Spring: { primary: "#5a8f69", quaternary: "#f6c2d9" },
-  Summer: { primary: "#1d6579", quaternary: "#e8879a" },
-  Fall: { primary: "#b5502e", quaternary: "#d9a441" },
-  Winter: { primary: "#2c4a6e", quaternary: "#cfd8e3" },
-  Custom: { primary: "#1d6579", quaternary: "#e8879a" },
-};
-
+/** A fresh copy of the season's factory palette — cloned so a caller mutating the result (or the deepMergeDefaults layering a per-browser saved override on top, in userDefaults.ts) never touches the shared constant. */
 export function defaultPaletteForSeason(season: Season): ColorPalette {
-  const accents = SEASON_ACCENT_COLORS[season];
-  const categories: ColorPaletteCategory[] = [
-    { id: "primary", name: "Primary", color: accents.primary },
-    { id: "secondary", name: "Secondary", color: "#000000" },
-    { id: "tertiary", name: "Tertiary", color: "#000000" },
-    { id: "quaternary", name: "Quaternary", color: accents.quaternary },
-  ];
-  return { categories, assignments: { ...DEFAULT_ASSIGNMENTS } };
+  const p = FACTORY_PALETTES[season];
+  return { categories: p.categories.map((c) => ({ ...c })), assignments: { ...p.assignments } };
 }
 
 export function isBuiltinCategory(id: string): boolean {

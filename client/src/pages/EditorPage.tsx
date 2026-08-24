@@ -73,6 +73,7 @@ export function EditorPage() {
         // Titles saved before runtimeStyle/ratingStyle existed have flat runtimeOpacity/ratingOpacity
         // numbers instead — carry that opacity forward into the new style object.
         const legacyTitles = fetched.titles as unknown as Array<{ runtimeOpacity?: number; ratingOpacity?: number }>;
+        const legacyTitleTextStyles = fetched.titles.map((t) => t.titleTextStyle as unknown as { dropShadow?: boolean; dropShadowOpacity?: number });
         const loaded: Calendar = {
           ...fetched,
           titles: fetched.titles.map((t, i) => ({
@@ -84,6 +85,10 @@ export function EditorPage() {
               ? deepMergeDefaults(DEFAULT_RATING_STYLE, t.ratingStyle)
               : { ...DEFAULT_RATING_STYLE, opacity: legacyTitles[i]?.ratingOpacity ?? DEFAULT_RATING_STYLE.opacity },
             dateStyle: deepMergeDefaults(DEFAULT_DATE_STYLE, t.dateStyle),
+            titleTextStyle: {
+              ...t.titleTextStyle,
+              dropShadowOpacity: legacyTitleTextStyles[i]?.dropShadowOpacity ?? (legacyTitleTextStyles[i]?.dropShadow === false ? 0 : 0.6),
+            },
             imageVisible: t.imageVisible ?? true,
             titleVisible: t.titleVisible ?? true,
             dateVisible: t.dateVisible ?? true,

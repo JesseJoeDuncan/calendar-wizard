@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api";
+import { dropdownLabel } from "../lib/calendarLabel";
+import type { CalendarSummary } from "../types/calendar";
 import { Icon } from "./Icon";
 import "./SplashScreen.css";
 
@@ -10,13 +12,14 @@ const SPLASH_SHOWN_KEY = "calendarWizard.splashShown";
 export function SplashScreen() {
   const navigate = useNavigate();
   const [visible, setVisible] = useState(() => !sessionStorage.getItem(SPLASH_SHOWN_KEY));
-  const [mostRecentId, setMostRecentId] = useState<string | null>(null);
+  const [summaries, setSummaries] = useState<CalendarSummary[]>([]);
+  const [openListOpen, setOpenListOpen] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
     api
       .listCalendars()
-      .then((r) => setMostRecentId(r.calendars[0]?.id ?? null))
+      .then((r) => setSummaries(r.calendars))
       .catch(() => {});
   }, [visible]);
 
@@ -25,9 +28,9 @@ export function SplashScreen() {
     setVisible(false);
   }
 
-  function handleOpenExisting() {
+  function handleOpen(id: string) {
     dismiss();
-    if (mostRecentId) navigate(`/edit/${mostRecentId}`);
+    navigate(`/edit/${id}`);
   }
 
   if (!visible) return null;
@@ -44,10 +47,21 @@ export function SplashScreen() {
               <Icon name="add_movie_card" size={22} />
               Create New Calendar
             </button>
-            <button type="button" className="splash-btn" onClick={handleOpenExisting} disabled={!mostRecentId}>
-              <Icon name="open_file" size={22} />
-              Open Existing Calendar
-            </button>
+            <div className="splash-open-wrap">
+              <button type="button" className="splash-btn" onClick={() => setOpenListOpen((o) => !o)} disabled={summaries.length === 0}>
+                <Icon name="open_file" size={22} />
+                Open Existing Calendar
+              </button>
+              {openListOpen && (
+                <div className="splash-open-list">
+                  {summaries.map((s) => (
+                    <button key={s.id} type="button" className="splash-open-item" onClick={() => handleOpen(s.id)}>
+                      {dropdownLabel(s, summaries)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

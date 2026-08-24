@@ -1,24 +1,21 @@
-.theme-switch {
-  position: relative;
-  width: 3.4rem;
-  height: 1.7rem;
-  flex: none;
+.theme-switch-wrap {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 0 0.3rem;
+  gap: 0.35rem;
+  flex: none;
+}
+
+.theme-switch {
+  position: relative;
+  width: 2.6rem;
+  height: 1.7rem;
+  flex: none;
+  padding: 0;
   border: 2px solid;
   border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
   border-radius: 999px;
   background: var(--surface);
   cursor: pointer;
-}
-
-.theme-switch-icon {
-  font-size: 0.75rem;
-  line-height: 1;
-  color: var(--text-muted);
-  z-index: 1;
 }
 
 .theme-switch-thumb {

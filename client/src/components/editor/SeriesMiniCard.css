@@ -67,11 +67,19 @@
   gap: 0.5rem;
   font-size: 0.74rem;
   color: var(--text-muted);
+  min-width: 0;
+}
+
+.sm-field-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.3rem;
 }
 
 .sm-field select,
 .sm-field input[type="range"] {
   flex: 1;
+  min-width: 0;
   max-width: 8.5rem;
 }
 
@@ -79,6 +87,7 @@
   display: flex;
   gap: 0.35rem;
   flex: 1;
+  min-width: 0;
   max-width: 8.5rem;
 }
 

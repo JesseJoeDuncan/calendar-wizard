@@ -27,6 +27,11 @@
   --titlebar-bg: #1d6579;
   --titlebar-text: #fffdf8;
   --radius-sm: 3px;
+
+  /* Header/footer logo & QR thumbnails are drawn as light art on transparent — fine against a dark
+     panel, invisible against a light one. Inverted here (and left alone under dark tokens below,
+     and locally inside the Default Settings modal, which is always dark regardless of this toggle). */
+  --hf-thumb-filter: invert(1);
 }
 
 /* Dark tokens apply when the OS prefers dark (unless the in-app toggle explicitly chose light),
@@ -54,6 +59,7 @@
     --bevel-dark: #141310;
     --titlebar-bg: #2f7085;
     --titlebar-text: #f1ebdd;
+    --hf-thumb-filter: none;
   }
 }
 
@@ -79,6 +85,7 @@
   --bevel-dark: #141310;
   --titlebar-bg: #2f7085;
   --titlebar-text: #f1ebdd;
+  --hf-thumb-filter: none;
 }
 
 * {

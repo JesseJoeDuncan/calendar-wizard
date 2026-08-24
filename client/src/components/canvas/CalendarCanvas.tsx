@@ -130,7 +130,7 @@ export function CalendarCanvas({ calendar, layout, geometry, selectedTitleId, on
           <Icon name="zoom_out" />
         </button>
         <button className="icon-btn" title="Reset view" onClick={resetView}>
-          ⤢
+          <Icon name="center_image" />
         </button>
       </div>
 

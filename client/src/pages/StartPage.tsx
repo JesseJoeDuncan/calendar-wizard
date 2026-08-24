@@ -248,7 +248,7 @@ export function StartPage() {
         runtimeVisible: true,
         // fontSize 0 is the "not yet auto-fit" sentinel — the editor computes a real size once it
         // knows this title's actual box width.
-        titleTextStyle: { fontSize: 0, kerning: 0, lineSpacing: 1.08, justify: "left" as const, dropShadow: true, offsetX: 0, offsetY: 0 },
+        titleTextStyle: { fontSize: 0, kerning: 0, lineSpacing: 1.08, justify: "left" as const, dropShadowOpacity: 0.6, offsetX: 0, offsetY: 0 },
         runtimeStyle: { ...DEFAULT_RUNTIME_STYLE },
         ratingStyle: { ...DEFAULT_RATING_STYLE },
         dateStyle: { ...DEFAULT_DATE_STYLE },

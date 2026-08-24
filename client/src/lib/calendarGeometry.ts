@@ -15,42 +15,40 @@ export const FOOTER_H = 125;
 // left as literal px values, not recomputed off the new rowHeight.
 export const DEFAULT_SPACING: CalendarSpacing = {
   outerMargin: 34,
-  boxGutter: 11,
+  boxGutter: 13,
   seriesBoxGutter: 6,
-  rowGap: 20,
+  rowGap: 24,
   bandHeightRatio: 0.15,
-  primaryRadius: 25,
+  primaryRadius: 22,
   secondaryRadius: 9,
-  tertiaryRadius: 2,
+  tertiaryRadius: 5,
   dateNumberSizePct: 0.35,
   dateMonthSizePct: 0.1,
-  dateMonthGap: -4,
-  // Rows collectively fill 96% of the header-to-footer gap, leaving a little breathing room
-  // above and below them.
-  rowsHeightScale: 0.96,
+  dateMonthGap: -8,
+  // Rows collectively fill the header-to-footer gap, leaving a little breathing room above and
+  // below them.
+  rowsHeightScale: 0.94,
 };
 
-export const DEFAULT_RUNTIME_STYLE: RuntimeRatingStyle = { offsetX: 0, offsetY: 0, scale: 1, opacity: 0.85, dropShadow: true, dropShadowOpacity: 0.5 };
-export const DEFAULT_RATING_STYLE: RuntimeRatingStyle = { offsetX: 0, offsetY: 0, scale: 1, opacity: 0.85, dropShadow: true, dropShadowOpacity: 0.5 };
+export const DEFAULT_RUNTIME_STYLE: RuntimeRatingStyle = { offsetX: 0, offsetY: 0, scale: 1, opacity: 0.85, dropShadowOpacity: 0.5 };
+export const DEFAULT_RATING_STYLE: RuntimeRatingStyle = { offsetX: 0, offsetY: 0, scale: 1, opacity: 0.85, dropShadowOpacity: 0.5 };
 export const DEFAULT_DATE_STYLE: DateTextStyle = { opacity: 1, dropShadowOpacity: 0.6, numberKerning: 0 };
 
 export const DEFAULT_CARD_SHADOW: DropShadowSettings = {
   enabled: true,
   color: "#000000",
-  blur: 10,
-  opacity: 0.28,
-  offsetX: 0,
+  blur: 9,
+  opacity: 0.38,
+  offsetX: 1,
   offsetY: 3,
 };
 
-// Matches the previously-hardcoded render constants exactly, so migrating existing calendars to
-// this theme-level structure changes nothing about how they already looked.
 export const DEFAULT_CARD_TEXT: CardTextDefaults = {
   date: {
     fontFamily: "Market Deco",
     color: "#ffffff",
     dropShadowColor: "#000000",
-    dropShadowBlur: 5,
+    dropShadowBlur: 8,
     marginX: 8,
     marginY: 6,
     monthKerning: 1.2,
@@ -59,33 +57,33 @@ export const DEFAULT_CARD_TEXT: CardTextDefaults = {
     fontFamily: "Futura Wizard Condensed",
     color: "#ffffff",
     dropShadowColor: "#000000",
-    dropShadowBlur: 5,
+    dropShadowBlur: 8.5,
     marginX: 8,
-    bottomGapPct: 0.05,
+    bottomGapPct: 0.03,
     wrapCharThreshold: 12,
   },
   runtime: {
     fontFamily: "Futura Wizard",
     color: "#ffffff",
     dropShadowColor: "#000000",
-    dropShadowBlur: 3,
-    baseSize: 10.2,
-    marginX: 10,
-    marginY: 10,
+    dropShadowBlur: 6.5,
+    baseSize: 11.7,
+    marginX: 14,
+    marginY: 25,
     kerning: 0,
   },
   rating: {
-    baseSize: 17.6,
+    baseSize: 15.9,
     color: "#ffffff",
     dropShadowColor: "#000000",
     dropShadowBlur: 3,
-    sizeByRating: { G: 1, PG: 1, "PG-13": 1, R: 1, "NC-17": 1, NR: 1 },
+    sizeByRating: { G: 1, PG: 1.3, "PG-13": 1.8, R: 1, "NC-17": 1, NR: 2 },
     visibleByRating: { G: true, PG: true, "PG-13": true, R: true, "NC-17": true, NR: false },
-    snapToRuntimeX: false,
+    snapToRuntimeX: true,
   },
   seriesTag: {
     fontFamily: "Futura Wizard",
-    fontSize: 13,
+    fontSize: 15,
     textColor: "#fce9c7",
     tagColor: "#2f6f7a",
     opacity: 1,

@@ -242,10 +242,28 @@
   flex: 1;
 }
 
+.badge-field-group {
+  margin-bottom: 0.5rem;
+}
+
 .badge-field {
   display: flex;
   gap: 0.4rem;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.3rem;
+}
+
+.occlude-row {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.occlude-check {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .badge-field .field-input {

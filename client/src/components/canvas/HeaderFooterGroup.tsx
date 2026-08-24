@@ -58,9 +58,6 @@ export function HeaderFooterGroup({ headerFooter, seasonTitle, seasonLabel, year
         <Rect x={geometry.header.x} y={geometry.header.y} width={geometry.header.w} height={geometry.header.h} fill="#000000" opacity={0} listening={interactive} />
         {restIds.filter((id) => id === "sundayNightText" || id === "onyxLogo").map(renderElement)}
         <SeasonTitleNode x={SEASON_TITLE_ANCHOR.x} y={SEASON_TITLE_ANCHOR.y} seasonLabel={seasonLabel} year={year} style={seasonTitle} />
-        {headerFooter.customElements.map((el) => (
-          <CustomElementNode key={el.id} element={el} anchorX={CANVAS_W / 2} anchorY={HEADER_H / 2} />
-        ))}
         {hoveredRegion === "header" && <Rect x={geometry.header.x} y={geometry.header.y} width={geometry.header.w} height={geometry.header.h} fill="#ffffff" opacity={0.12} listening={false} />}
       </Group>
 
@@ -75,6 +72,12 @@ export function HeaderFooterGroup({ headerFooter, seasonTitle, seasonLabel, year
         {restIds.filter((id) => id !== "sundayNightText" && id !== "onyxLogo").map(renderElement)}
         {hoveredRegion === "footer" && <Rect x={geometry.footer.x} y={geometry.footer.y} width={geometry.footer.w} height={geometry.footer.h} fill="#ffffff" opacity={0.12} listening={false} />}
       </Group>
+
+      {/* Rendered after both header and footer so a custom element always occludes every fixed
+          element, even if the user drags it from its header spawn point down into the footer area. */}
+      {headerFooter.customElements.map((el) => (
+        <CustomElementNode key={el.id} element={el} anchorX={CANVAS_W / 2} anchorY={HEADER_H / 2} />
+      ))}
     </>
   );
 }

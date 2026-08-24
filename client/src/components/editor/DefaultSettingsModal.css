@@ -35,6 +35,8 @@
   --bevel-dark: #08100f;
   --titlebar-bg: #0d474f;
   --titlebar-text: #eaf3f2;
+  /* Always dark regardless of the app's own light/dark toggle, so the light-on-transparent thumbnails never need inverting here. */
+  --hf-thumb-filter: none;
 
   width: 100%;
   max-width: 1440px;

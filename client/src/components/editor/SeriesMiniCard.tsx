@@ -1,5 +1,6 @@
 import { useState } from "react";
-import type { Calendar, Series } from "../../types/calendar";
+import type { Calendar, FillStyle, Series } from "../../types/calendar";
+import { FillStyleEditor } from "../FillStyleEditor";
 import { Icon } from "../Icon";
 import "./SeriesMiniCard.css";
 
@@ -18,6 +19,10 @@ export function SeriesMiniCard({ series, calendar, onChange }: Props) {
 
   function updateStyle(patch: Partial<Series["bandStyle"]>) {
     onChange({ ...series, bandStyle: { ...series.bandStyle, ...patch } });
+  }
+
+  function updateBackground(patch: Partial<FillStyle>) {
+    updateStyle({ background: { ...series.bandStyle.background, ...patch } });
   }
 
   function updateWordSize(index: number, size: number) {
@@ -39,14 +44,10 @@ export function SeriesMiniCard({ series, calendar, onChange }: Props) {
 
       {styleOpen && (
         <div className="sm-style-panel">
-          <label className="sm-field">
-            <span>Background color</span>
-            <input
-              type="color"
-              value={series.bandStyle.background.type === "color" ? series.bandStyle.background.value : "#2f6f7a"}
-              onChange={(e) => updateStyle({ background: { type: "color", value: e.target.value } })}
-            />
-          </label>
+          <div className="sm-field sm-field-col">
+            <span>Background</span>
+            <FillStyleEditor fill={series.bandStyle.background} onChange={updateBackground} />
+          </div>
           <label className="sm-field">
             <span>Text color</span>
             <input type="color" value={series.bandStyle.textColor} onChange={(e) => updateStyle({ textColor: e.target.value })} />
@@ -86,7 +87,7 @@ export function SeriesMiniCard({ series, calendar, onChange }: Props) {
                   className={`sm-just-btn ${series.bandStyle.justify === j ? "sel" : ""}`}
                   onClick={() => updateStyle({ justify: j })}
                 >
-                  {j === "left" ? <Icon name="left" size={12} /> : j === "right" ? <Icon name="right" size={12} /> : "▦"}
+                  <Icon name={j === "left" ? "left_justify" : j === "right" ? "right_justify" : "center_justify"} size={12} />
                 </button>
               ))}
             </div>

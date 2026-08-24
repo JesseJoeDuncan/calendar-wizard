@@ -2,7 +2,7 @@ import type { CalendarTheme, ColorPalette, Season, SeasonTitleStyle } from "../t
 import { DEFAULT_CARD_SHADOW, DEFAULT_CARD_TEXT, DEFAULT_SPACING } from "./calendarGeometry";
 import { applyPaletteToTheme, defaultPaletteForSeason } from "./colorPalette";
 import { deepMergeDefaults } from "./deepMerge";
-import { defaultHeaderFooter, defaultSeasonTitleStyle } from "./headerFooterLayout";
+import { defaultHeaderFooter, defaultSeasonTitleStyle, FACTORY_SEASON_TITLE_LAYOUTS } from "./headerFooterLayout";
 
 const THEME_KEY = "calendarWizard.defaultTheme";
 const PALETTES_KEY = "calendarWizard.defaultPalettes";
@@ -12,14 +12,14 @@ const AUTOSAVE_KEY = "calendarWizard.autoSaveMinutes";
 /** The season title's placement/scale/kerning — unlike the rest of CalendarTheme, this is season-specific (like the palette), not shared across every season. */
 type SeasonTitleLayout = Pick<SeasonTitleStyle, "offsetX" | "offsetY" | "scale" | "kerning">;
 
-export const DEFAULT_BACKGROUND_TEXTURE = { style: "none" as const, opacity: 0.15 };
+export const DEFAULT_BACKGROUND_TEXTURE = { style: "paper" as const, opacity: 0.5 };
 
 // Non-color settings (spacing, positions, scale, texture...) are shared across every season; only
 // the actual color values differ by season, resolved from a separate per-season ColorPalette (see
 // colorPalette.ts) and layered on top at read time in getDefaultTheme(). The colors baked into this
 // object are just a placeholder — applyPaletteToTheme always overwrites them.
 export const HARDCODED_DEFAULT_THEME: CalendarTheme = {
-  background: { type: "color", value: "#e8879a" },
+  background: { type: "color", value: "#454545" },
   backgroundTexture: DEFAULT_BACKGROUND_TEXTURE,
   spacing: DEFAULT_SPACING,
   headerFooter: defaultHeaderFooter(),
@@ -66,9 +66,7 @@ function getAllSeasonTitleLayouts(): Partial<Record<Season, SeasonTitleLayout>> 
 }
 
 export function getDefaultSeasonTitleLayout(season: Season): SeasonTitleLayout {
-  const base = defaultSeasonTitleStyle();
-  const stored = getAllSeasonTitleLayouts();
-  return deepMergeDefaults({ offsetX: base.offsetX, offsetY: base.offsetY, scale: base.scale, kerning: base.kerning }, stored[season]);
+  return deepMergeDefaults(FACTORY_SEASON_TITLE_LAYOUTS[season], getAllSeasonTitleLayouts()[season]);
 }
 
 /** The default theme for a given season: shared spacing settings, that season's resolved palette colors, and that season's own season-title placement/scale/kerning. */

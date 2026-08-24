@@ -6,12 +6,12 @@ import { CustomElementEditor } from "../CustomElementEditor";
 import { api } from "../../lib/api";
 import { computeAutoFitTitleText } from "../../lib/autoFitText";
 import { nextId } from "../../lib/draftTypes";
+import { proxiedImageUrl } from "../../lib/imageProxy";
 import type { Calendar, CustomElementKind, ImageCandidate, MpaRating, Title } from "../../types/calendar";
 import { CollapsibleSection } from "./CollapsibleSection";
 import "./DetailsPanel.css";
 
 const MPA_OPTIONS: MpaRating[] = ["NR", "G", "PG", "PG-13", "R", "NC-17"];
-const ROTATION_STEPS = [0, 90, 180, 270] as const;
 
 interface Props {
   calendar: Calendar;
@@ -47,13 +47,6 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
   function centerImage() {
     if (!title.image) return;
     onChange({ ...title, image: { ...title.image, offsetX: 0, offsetY: 0 } });
-  }
-
-  function cycleRotation() {
-    if (!title.image) return;
-    const idx = ROTATION_STEPS.indexOf(title.image.rotation);
-    const next = ROTATION_STEPS[(idx + 1) % ROTATION_STEPS.length];
-    onChange({ ...title, image: { ...title.image, rotation: next } });
   }
 
   function toggleFlipHorizontal() {
@@ -146,7 +139,7 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
           <div className="img-grid">
             {candidates.map((c) => (
               <button key={c.tmdbPath} type="button" className={`img-opt ${currentUrl === c.fullUrl ? "sel" : ""}`} onClick={() => pickCandidate(c)}>
-                <img src={c.thumbUrl} alt="" loading="lazy" />
+                <img src={proxiedImageUrl(c.thumbUrl)} alt="" loading="lazy" />
               </button>
             ))}
             <button type="button" className="img-opt upload" onClick={() => fileInputRef.current?.click()} title="Upload your own image">
@@ -169,14 +162,11 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
         <div className="field-group">
           <div className="field-group-head">
             <label>Position &amp; scale</label>
-            <button type="button" className="link-btn" onClick={centerImage} disabled={!title.image}>
-              Center image
-            </button>
           </div>
           <p className="field-hint">Tip: drag the image directly on the preview (select mode, this title open) to reposition it.</p>
           <div className="img-transform-row">
-            <button type="button" className="del-btn" onClick={cycleRotation} disabled={!title.image} title="Rotate 90°">
-              <Icon name="rotate_element" size={15} />
+            <button type="button" className="del-btn" onClick={centerImage} disabled={!title.image} title="Center image">
+              <Icon name="center_image" size={15} />
             </button>
             <button type="button" className={`del-btn ${title.image?.flipHorizontal ? "sel" : ""}`} onClick={toggleFlipHorizontal} disabled={!title.image} title="Flip horizontal">
               <Icon name="flip_horizontal" size={15} />
@@ -188,6 +178,18 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
               <Icon name="xray_mode" size={15} />
             </button>
           </div>
+          <SettingRow
+            label="Rotation"
+            icon="rotate_element"
+            value={title.image?.rotation ?? 0}
+            defaultValue={0}
+            min={-180}
+            max={180}
+            step={1}
+            unit="°"
+            disabled={!title.image}
+            onChange={(v) => onChange({ ...title, image: { ...(title.image as Title["image"] & object), rotation: v } })}
+          />
           <SettingRow
             label="Scale"
             icon="scale"
@@ -244,13 +246,9 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
               className={`just-btn ${style.justify === j ? "sel" : ""}`}
               onClick={() => onChange({ ...title, titleTextStyle: { ...style, justify: j } })}
             >
-              {j === "left" ? <Icon name="left" size={13} /> : j === "right" ? <Icon name="right" size={13} /> : "▦"}
+              <Icon name={j === "left" ? "left_justify" : j === "right" ? "right_justify" : "center_justify"} size={13} />
             </button>
           ))}
-          <label className="toggle-row">
-            <input type="checkbox" checked={style.dropShadow} onChange={(e) => onChange({ ...title, titleTextStyle: { ...style, dropShadow: e.target.checked } })} />
-            <Icon name="dropshadow" title="Drop shadow" />
-          </label>
         </div>
         <SettingRow
           label="Base size"
@@ -264,6 +262,16 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
           onChange={(v) => onChange({ ...title, titleTextStyle: { ...style, fontSize: v } })}
         />
         <SettingRow label="Kerning" icon="kerning" value={style.kerning} defaultValue={0} min={-4} max={12} step={0.1} onChange={(v) => onChange({ ...title, titleTextStyle: { ...style, kerning: v } })} />
+        <SettingRow
+          label="Shadow opacity"
+          icon="dropshadow"
+          value={style.dropShadowOpacity}
+          defaultValue={0.6}
+          min={0}
+          max={1}
+          step={0.05}
+          onChange={(v) => onChange({ ...title, titleTextStyle: { ...style, dropShadowOpacity: v } })}
+        />
         <SettingRow
           label="Line spacing"
           icon="line_spacing"
@@ -321,7 +329,7 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
 
       <CollapsibleSection
         title="Date text"
-        icon="text_element"
+        icon="date_text"
         headExtra={<VisibilityToggle visible={title.dateVisible} onChange={(dateVisible) => onChange({ ...title, dateVisible })} title="Date text visible" />}
       >
         <SettingRow
@@ -378,7 +386,7 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
 
       <CollapsibleSection
         title="Runtime"
-        icon="text_element"
+        icon="runtime"
         headExtra={<VisibilityToggle visible={title.runtimeVisible} onChange={(runtimeVisible) => onChange({ ...title, runtimeVisible })} title="Runtime visible" />}
       >
         <div className="field-group">
@@ -408,7 +416,7 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
 
       <CollapsibleSection
         title="Rating"
-        icon="text_element"
+        icon="movie_rating"
         headExtra={<VisibilityToggle visible={title.ratingVisible} onChange={(ratingVisible) => onChange({ ...title, ratingVisible })} title="Rating badge visible" />}
       >
         <div className="field-group">
@@ -425,10 +433,6 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
         <SettingRow label="Position Y" icon="vertical_distance" value={title.ratingStyle.offsetY} defaultValue={0} min={-100} max={100} step={0.5} unit="px" onChange={(v) => onChange({ ...title, ratingStyle: { ...title.ratingStyle, offsetY: v } })} />
         <SettingRow label="Scale" icon="scale" value={title.ratingStyle.scale} defaultValue={1} min={0.2} max={4} step={0.05} onChange={(v) => onChange({ ...title, ratingStyle: { ...title.ratingStyle, scale: v } })} />
         <SettingRow label="Opacity" icon="opacity" value={title.ratingStyle.opacity} defaultValue={0.85} min={0} max={1} step={0.05} onChange={(v) => onChange({ ...title, ratingStyle: { ...title.ratingStyle, opacity: v } })} />
-        <label className="toggle-row">
-          <input type="checkbox" checked={title.ratingStyle.dropShadow} onChange={(e) => onChange({ ...title, ratingStyle: { ...title.ratingStyle, dropShadow: e.target.checked } })} />
-          <Icon name="dropshadow" title="Drop shadow" />
-        </label>
         <SettingRow
           label="Shadow opacity"
           icon="dropshadow"
@@ -437,7 +441,6 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
           min={0}
           max={1}
           step={0.05}
-          disabled={!title.ratingStyle.dropShadow}
           onChange={(v) => onChange({ ...title, ratingStyle: { ...title.ratingStyle, dropShadowOpacity: v } })}
         />
       </CollapsibleSection>
@@ -445,17 +448,29 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
       {title.badges.length > 0 && (
         <CollapsibleSection title="Special elements" icon="special_element" defaultOpen>
           {title.badges.map((b) => (
-            <div className="badge-field" key={b.id}>
-              <input className="field-input" value={b.text} placeholder="e.g. Live Musical Accompaniment" onChange={(e) => updateBadge(b.id, { text: e.target.value })} />
-              <select className="field-input badge-style-select" value={b.style ?? "tag"} onChange={(e) => updateBadge(b.id, { style: e.target.value as Title["badges"][number]["style"] })}>
-                <option value="tag">Tag</option>
-                <option value="seal">Seal</option>
-                <option value="ribbon">Ribbon</option>
-                <option value="banner">Banner</option>
-              </select>
-              <button type="button" className="del-btn" onClick={() => removeBadge(b.id)} title="Remove special element">
-                <Icon name="remove_special_element" size={15} />
-              </button>
+            <div className="badge-field-group" key={b.id}>
+              <div className="badge-field">
+                <input className="field-input" value={b.text} placeholder="e.g. Live Musical Accompaniment" onChange={(e) => updateBadge(b.id, { text: e.target.value })} />
+                <select className="field-input badge-style-select" value={b.style ?? "tag"} onChange={(e) => updateBadge(b.id, { style: e.target.value as Title["badges"][number]["style"] })}>
+                  <option value="tag">Tag</option>
+                  <option value="seal">Seal</option>
+                  <option value="ribbon">Ribbon</option>
+                  <option value="banner">Banner</option>
+                </select>
+                <button type="button" className="del-btn" onClick={() => removeBadge(b.id)} title="Remove special element">
+                  <Icon name="remove_special_element" size={15} />
+                </button>
+              </div>
+              <div className="occlude-row">
+                <label className="occlude-check">
+                  <input type="checkbox" checked={b.occludeDate ?? false} onChange={(e) => updateBadge(b.id, { occludeDate: e.target.checked })} />
+                  Occlude date
+                </label>
+                <label className="occlude-check">
+                  <input type="checkbox" checked={b.occludeTitle ?? false} onChange={(e) => updateBadge(b.id, { occludeTitle: e.target.checked })} />
+                  Occlude title
+                </label>
+              </div>
             </div>
           ))}
         </CollapsibleSection>
@@ -469,7 +484,7 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
           defaultOpen
           headExtra={<VisibilityToggle visible={el.visible} onChange={(visible) => updateCustomElement(el.id, { visible })} />}
         >
-          <CustomElementEditor element={el} onChange={(patch) => updateCustomElement(el.id, patch)} onRemove={() => removeCustomElement(el.id)} offsetRange={100} />
+          <CustomElementEditor element={el} onChange={(patch) => updateCustomElement(el.id, patch)} onRemove={() => removeCustomElement(el.id)} offsetRange={100} showOcclude />
         </CollapsibleSection>
       ))}
 

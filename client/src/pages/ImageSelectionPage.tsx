@@ -8,6 +8,7 @@ import { api } from "../lib/api";
 import { duplicateCalendarById, renameCalendarById } from "../lib/calendarActions";
 import { DEFAULT_SPACING } from "../lib/calendarGeometry";
 import { calendarLabel } from "../lib/calendarLabel";
+import { proxiedImageUrl } from "../lib/imageProxy";
 import type { Calendar, CalendarSummary, ImageCandidate, MpaRating, Title } from "../types/calendar";
 import "./ImageSelectionPage.css";
 
@@ -286,7 +287,7 @@ export function ImageSelectionPage() {
                     style={{ width: STRIP_HEIGHT * c.aspectRatio }}
                     onClick={() => selectCandidate(t.id, c)}
                   >
-                    <img src={c.thumbUrl} alt="" loading="lazy" />
+                    <img src={proxiedImageUrl(c.thumbUrl)} alt="" loading="lazy" />
                   </button>
                 ))}
 

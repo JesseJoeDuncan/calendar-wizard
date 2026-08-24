@@ -8,6 +8,8 @@ export interface Badge {
   id: string;
   text: string;
   style?: BadgeStyle;
+  occludeDate?: boolean;
+  occludeTitle?: boolean;
 }
 
 export interface ImageState {
@@ -18,7 +20,7 @@ export interface ImageState {
   scale: number;
   offsetX: number;
   offsetY: number;
-  rotation?: 0 | 90 | 180 | 270;
+  rotation?: number;
   flipHorizontal?: boolean;
   flipVertical?: boolean;
 }
@@ -33,6 +35,9 @@ export interface CustomElementStyle {
   offsetX: number;
   offsetY: number;
   scale: number;
+  rotation?: number;
+  occludeDate?: boolean;
+  occludeTitle?: boolean;
   text?: string;
   fontFamily?: string;
   fontSize?: number;
@@ -55,7 +60,7 @@ export interface TitleTextStyle {
   kerning: number;
   lineSpacing: number;
   justify: "left" | "center" | "right";
-  dropShadow: boolean;
+  dropShadowOpacity?: number;
   offsetX: number;
   offsetY: number;
   wordSizes?: number[];
@@ -68,7 +73,6 @@ export interface RuntimeRatingStyle {
   offsetY: number;
   scale: number;
   opacity: number;
-  dropShadow: boolean;
   dropShadowOpacity: number;
 }
 
@@ -103,8 +107,21 @@ export interface Title {
   seriesId?: string;
 }
 
+export interface FillStyle {
+  type: "color" | "gradient" | "image";
+  value: string;
+  value2?: string;
+  gradientAngle?: number;
+  imageScale?: number;
+  imageOffsetX?: number;
+  imageOffsetY?: number;
+  imageRotation?: number;
+  imageFlipHorizontal?: boolean;
+  imageFlipVertical?: boolean;
+}
+
 export interface SeriesBandStyle {
-  background: { type: "color" | "gradient" | "image"; value: string; value2?: string };
+  background: FillStyle;
   fontFamily: string;
   fontSize: number;
   textColor: string;
@@ -149,7 +166,7 @@ export interface DropShadowSettings {
 }
 
 export interface CalendarTheme {
-  background: { type: "color" | "gradient" | "image"; value: string; value2?: string };
+  background: FillStyle;
   spacing: CalendarSpacing;
   cardShadow: DropShadowSettings;
   // headerFooter/seasonTitle/backgroundTexture/palette/cardText intentionally left loosely typed

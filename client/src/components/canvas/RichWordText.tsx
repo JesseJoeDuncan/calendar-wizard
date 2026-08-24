@@ -18,7 +18,6 @@ export interface RichWordTextProps {
   justify: "left" | "center" | "right";
   color: string;
   opacity?: number;
-  dropShadow?: boolean;
   dropShadowColor?: string;
   dropShadowBlur?: number;
   dropShadowOpacity?: number;
@@ -59,7 +58,6 @@ export function RichWordText({
   justify,
   color,
   opacity = 1,
-  dropShadow = false,
   dropShadowColor = "black",
   dropShadowBlur = 5,
   dropShadowOpacity = 0.7,
@@ -149,8 +147,8 @@ export function RichWordText({
           opacity={opacity}
           listening={listening}
           shadowColor={dropShadowColor}
-          shadowBlur={dropShadow ? dropShadowBlur : 0}
-          shadowOpacity={dropShadow ? dropShadowOpacity : 0}
+          shadowBlur={dropShadowBlur}
+          shadowOpacity={dropShadowOpacity}
         />
       ))}
     </>

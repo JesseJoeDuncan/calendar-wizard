@@ -1,8 +1,26 @@
 import { HexColorInput } from "../HexColorInput";
-import { Icon } from "../Icon";
+import { Icon, type IconName } from "../Icon";
 import { COLORABLE_ELEMENTS, isBuiltinCategory, nextAddedCategoryName, PALETTE_SEASONS } from "../../lib/colorPalette";
+import { HEADER_FOOTER_ANCHORS } from "../../lib/headerFooterLayout";
 import type { ColorableElementId, ColorPalette, Season } from "../../types/calendar";
 import "./PaletteEditor.css";
+
+/** Elements whose icon is a scaled-down thumbnail of the actual brand asset, since a generic glyph would be indistinguishable from the others. */
+const THUMBNAIL_ELEMENT_ASSETS: Partial<Record<ColorableElementId, string>> = {
+  onyxLogo: HEADER_FOOTER_ANCHORS.onyxLogo.asset,
+  nevadaTheatreLogo: HEADER_FOOTER_ANCHORS.nevadaTheatreLogo.asset,
+  qrArrow: HEADER_FOOTER_ANCHORS.qrArrow.asset,
+  qrCodeFront: HEADER_FOOTER_ANCHORS.qrCode.asset,
+  qrCodeEcho1: HEADER_FOOTER_ANCHORS.qrCode.asset,
+  qrCodeEcho2: HEADER_FOOTER_ANCHORS.qrCode.asset,
+  qrCodeEcho3: HEADER_FOOTER_ANCHORS.qrCode.asset,
+};
+
+function iconForElement(id: ColorableElementId): IconName {
+  if (id.startsWith("seasonTitle")) return "title_element";
+  if (id === "footerShape" || id === "background") return "background_or_texture";
+  return "text_element";
+}
 
 interface Props {
   activeSeason: Season;
@@ -95,7 +113,14 @@ export function PaletteEditor({ activeSeason, onSeasonChange, palette, onChange,
                 {elements.length === 0 && <div className="pe-empty">No elements assigned</div>}
                 {elements.map((el) => (
                   <div className="pe-element" key={el.id}>
-                    <span>{el.label}</span>
+                    <span className="pe-element-label">
+                      {THUMBNAIL_ELEMENT_ASSETS[el.id] ? (
+                        <img className="hf-elem-thumb" src={THUMBNAIL_ELEMENT_ASSETS[el.id]} alt="" />
+                      ) : (
+                        <Icon name={iconForElement(el.id)} size={13} />
+                      )}
+                      {el.label}
+                    </span>
                     <div className="pe-element-move">
                       <button type="button" disabled={idx === 0} title="Move to previous color" onClick={() => moveElement(el.id, idx, -1)}>
                         <Icon name="up" size={11} />

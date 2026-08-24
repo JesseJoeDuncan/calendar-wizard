@@ -44,7 +44,7 @@ export function buildSampleCalendar(theme: CalendarTheme, season: Season = "Summ
       titleVisible: true,
       dateVisible: true,
       runtimeVisible: true,
-      titleTextStyle: { fontSize: 0, kerning: 0, lineSpacing: 1.08, justify: "left", dropShadow: true, offsetX: 0, offsetY: 0 },
+      titleTextStyle: { fontSize: 0, kerning: 0, lineSpacing: 1.08, justify: "left", dropShadowOpacity: 0.6, offsetX: 0, offsetY: 0 },
       runtimeStyle: { ...DEFAULT_RUNTIME_STYLE },
       ratingStyle: { ...DEFAULT_RATING_STYLE },
       dateStyle: { ...DEFAULT_DATE_STYLE },
@@ -56,18 +56,19 @@ export function buildSampleCalendar(theme: CalendarTheme, season: Season = "Summ
     };
   });
 
+  const seriesTagDefaults = theme.cardText.seriesTag;
   const series: Series[] = [
     {
       id: seriesId,
       name: "Sample Series",
       titleIds: [titles[4].id, titles[5].id],
       bandStyle: {
-        background: { type: "color", value: "#2f6f7a" },
-        fontFamily: "Futura Wizard",
-        fontSize: 13,
-        textColor: "#fce9c7",
-        opacity: 1,
-        kerning: 1.5,
+        background: { type: "color", value: seriesTagDefaults.tagColor },
+        fontFamily: seriesTagDefaults.fontFamily,
+        fontSize: seriesTagDefaults.fontSize,
+        textColor: seriesTagDefaults.textColor,
+        opacity: seriesTagDefaults.opacity,
+        kerning: seriesTagDefaults.kerning,
         lineSpacing: 1.08,
         justify: "center",
         offsetX: 0,

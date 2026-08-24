@@ -14,10 +14,12 @@ interface Props {
   onRemove: () => void;
   /** Max absolute offsetX/offsetY for the position sliders — header/footer needs a much wider range than a single card. */
   offsetRange: number;
+  /** Shows "occlude date/title text" checkboxes — only meaningful per-card (DetailsPanel), not header/footer. */
+  showOcclude?: boolean;
 }
 
 /** The editor controls for one freeform custom text/image element — meant to be rendered as a CollapsibleSection's body, shared by DetailsPanel (per-card) and HeaderFooterDrawer (header/footer). */
-export function CustomElementEditor({ element, onChange, onRemove, offsetRange }: Props) {
+export function CustomElementEditor({ element, onChange, onRemove, offsetRange, showOcclude }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   async function handleUpload(file: File) {
@@ -78,7 +80,21 @@ export function CustomElementEditor({ element, onChange, onRemove, offsetRange }
 
       <SettingRow label="Position X" icon="horizontal_distance" value={element.offsetX} defaultValue={0} min={-offsetRange} max={offsetRange} step={0.5} unit="px" onChange={(v) => onChange({ offsetX: v })} />
       <SettingRow label="Position Y" icon="vertical_distance" value={element.offsetY} defaultValue={0} min={-offsetRange} max={offsetRange} step={0.5} unit="px" onChange={(v) => onChange({ offsetY: v })} />
-      <SettingRow label="Scale" icon="scale" value={element.scale} defaultValue={1} min={0.1} max={4} step={0.01} onChange={(v) => onChange({ scale: v })} />
+      <SettingRow label="Scale" icon="scale" value={element.scale} defaultValue={1} min={0.02} max={4} step={0.01} onChange={(v) => onChange({ scale: v })} />
+      <SettingRow label="Rotation" icon="rotate_element" value={element.rotation ?? 0} defaultValue={0} min={-180} max={180} step={1} unit="°" onChange={(v) => onChange({ rotation: v })} />
+
+      {showOcclude && (
+        <div className="ce-occlude-row">
+          <label className="ce-occlude-check">
+            <input type="checkbox" checked={element.occludeDate ?? false} onChange={(e) => onChange({ occludeDate: e.target.checked })} />
+            Occlude date
+          </label>
+          <label className="ce-occlude-check">
+            <input type="checkbox" checked={element.occludeTitle ?? false} onChange={(e) => onChange({ occludeTitle: e.target.checked })} />
+            Occlude title
+          </label>
+        </div>
+      )}
 
       <button type="button" className="ce-remove" onClick={onRemove}>
         <Icon name="delete" size={13} /> Remove this element

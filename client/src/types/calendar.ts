@@ -8,6 +8,10 @@ export interface Badge {
   id: string;
   text: string;
   style?: BadgeStyle;
+  /** When true, this badge paints above the date text (default: below it, so date text stays legible). */
+  occludeDate?: boolean;
+  /** When true, this badge paints above the title text (default: below it). */
+  occludeTitle?: boolean;
 }
 
 export interface ImageState {
@@ -19,7 +23,8 @@ export interface ImageState {
   scale: number;
   offsetX: number;
   offsetY: number;
-  rotation: 0 | 90 | 180 | 270;
+  /** Degrees, any value — the cover-fit math (see lib/imageFit.ts) accounts for arbitrary angles, not just quarter turns. */
+  rotation: number;
   flipHorizontal: boolean;
   flipVertical: boolean;
 }
@@ -38,7 +43,7 @@ export interface TitleTextStyle {
   kerning: number;
   lineSpacing: number;
   justify: "left" | "center" | "right";
-  dropShadow: boolean;
+  dropShadowOpacity: number;
   offsetX: number;
   offsetY: number;
   /** Per-word font-size overrides, parallel to the title split on whitespace. Missing/undefined entries use fontSize. */
@@ -54,7 +59,6 @@ export interface RuntimeRatingStyle {
   offsetY: number;
   scale: number;
   opacity: number;
-  dropShadow: boolean;
   dropShadowOpacity: number;
 }
 
@@ -77,6 +81,11 @@ export interface CustomElementStyle {
   offsetX: number;
   offsetY: number;
   scale: number;
+  rotation?: number;
+  /** When true, paints above the date text (default: below it, occluding only the card's base image). */
+  occludeDate?: boolean;
+  /** When true, paints above the title text (default: below it). */
+  occludeTitle?: boolean;
   /** kind: "text" */
   text?: string;
   fontFamily?: string;
@@ -114,8 +123,19 @@ export interface Title {
 
 export interface FillStyle {
   type: "color" | "gradient" | "image";
+  /** type "color": the color. type "gradient": the first stop. type "image": the image URL. */
   value: string;
+  /** type "gradient" only: the second stop. */
   value2?: string;
+  /** type "gradient" only: direction in degrees (0 = left-to-right, 90 = top-to-bottom). Defaults to 45 (top-left to bottom-right) when unset, matching the original fixed-diagonal behavior. */
+  gradientAngle?: number;
+  /** type "image" only — same cover-fit + rotation system as a movie card's own image (see lib/imageFit.ts). */
+  imageScale?: number;
+  imageOffsetX?: number;
+  imageOffsetY?: number;
+  imageRotation?: number;
+  imageFlipHorizontal?: boolean;
+  imageFlipVertical?: boolean;
 }
 
 export interface SeriesBandStyle {

@@ -1,5 +1,4 @@
 import { SettingRow } from "../SettingRow";
-import { PaletteColorInput } from "../PaletteColorInput";
 import { Icon } from "../Icon";
 import { applyPaletteToTheme } from "../../lib/colorPalette";
 import { TEXTURE_STYLE_OPTIONS } from "../../lib/textureTiles";
@@ -43,15 +42,9 @@ export function StyleMenu({ calendar, onChange, onClose, onOpenDefaultSettings }
         </button>
       </div>
 
-      <div className="drawer-section">
-        <h4>Colors</h4>
-        <PaletteColorInput
-          label="Background"
-          value={theme.background.value}
-          onChange={(hex) => updateTheme({ background: { ...theme.background, type: "color", value: hex } })}
-          palette={theme.palette}
-        />
-      </div>
+      <CollapsibleSection title="Color Palette" icon="color_palette" defaultOpen>
+        <PaletteEditor activeSeason={calendar.season} onSeasonChange={() => {}} palette={theme.palette} onChange={updatePalette} lockedSeason />
+      </CollapsibleSection>
 
       <CollapsibleSection title="Background Texture" icon="background_or_texture">
         <label className="drawer-field">
@@ -80,11 +73,7 @@ export function StyleMenu({ calendar, onChange, onClose, onOpenDefaultSettings }
         />
       </CollapsibleSection>
 
-      <CollapsibleSection
-        title="Cards & Tags Shadow"
-        icon="dropshadow"
-        headExtra={<input type="checkbox" checked={theme.cardShadow.enabled} onChange={(e) => updateTheme({ cardShadow: { ...theme.cardShadow, enabled: e.target.checked } })} />}
-      >
+      <CollapsibleSection title="Cards & Tags Shadow" icon="dropshadow">
         <label className="drawer-field">
           <span>Color</span>
           <input type="color" value={theme.cardShadow.color} onChange={(e) => updateTheme({ cardShadow: { ...theme.cardShadow, color: e.target.value } })} />
@@ -97,7 +86,6 @@ export function StyleMenu({ calendar, onChange, onClose, onOpenDefaultSettings }
           min={0}
           max={40}
           unit="px"
-          disabled={!theme.cardShadow.enabled}
           onChange={(v) => updateTheme({ cardShadow: { ...theme.cardShadow, blur: v } })}
         />
         <SettingRow
@@ -108,7 +96,6 @@ export function StyleMenu({ calendar, onChange, onClose, onOpenDefaultSettings }
           min={0}
           max={1}
           step={0.02}
-          disabled={!theme.cardShadow.enabled}
           onChange={(v) => updateTheme({ cardShadow: { ...theme.cardShadow, opacity: v } })}
         />
         <SettingRow
@@ -119,7 +106,6 @@ export function StyleMenu({ calendar, onChange, onClose, onOpenDefaultSettings }
           min={-20}
           max={20}
           unit="px"
-          disabled={!theme.cardShadow.enabled}
           onChange={(v) => updateTheme({ cardShadow: { ...theme.cardShadow, offsetX: v } })}
         />
         <SettingRow
@@ -130,13 +116,8 @@ export function StyleMenu({ calendar, onChange, onClose, onOpenDefaultSettings }
           min={-20}
           max={20}
           unit="px"
-          disabled={!theme.cardShadow.enabled}
           onChange={(v) => updateTheme({ cardShadow: { ...theme.cardShadow, offsetY: v } })}
         />
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Color Palette" icon="color_palette" defaultOpen>
-        <PaletteEditor activeSeason={calendar.season} onSeasonChange={() => {}} palette={theme.palette} onChange={updatePalette} lockedSeason />
       </CollapsibleSection>
 
       <div className="drawer-footer">

@@ -23,7 +23,7 @@ type CategoryId = "layout" | "palettes" | "headerFooter" | "texture" | "cardDate
 
 const TOP_CATEGORIES: { id: CategoryId; label: string; icon: IconName }[] = [
   { id: "layout", label: "Layout & Spacing", icon: "layout" },
-  { id: "palettes", label: "Color Palettes", icon: "color_palette" },
+  { id: "palettes", label: "Seasonal Themes", icon: "color_palette" },
   { id: "headerFooter", label: "Header & Footer", icon: "header_footer_menu" },
 ];
 
@@ -38,6 +38,10 @@ const MOVIE_CARD_CHILDREN: { id: CategoryId; label: string }[] = [
 ];
 
 const CARD_CHILD_ICONS: Partial<Record<CategoryId, IconName>> = {
+  cardDate: "date_text",
+  cardTitle: "title_element",
+  cardRuntime: "runtime",
+  cardRating: "movie_rating",
   cardCorners: "corner_radius",
   cardShadow: "dropshadow",
   cardSeriesTag: "tag",
@@ -83,6 +87,10 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
 
   function updateSpacing(patch: Partial<CalendarTheme["spacing"]>) {
     updateTheme({ spacing: { ...theme.spacing, ...patch } });
+  }
+
+  function updateSeasonTitle(patch: Partial<CalendarTheme["seasonTitle"]>) {
+    updateTheme({ seasonTitle: { ...theme.seasonTitle, ...patch } });
   }
 
   function updatePalette(palette: ColorPalette) {
@@ -154,7 +162,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
               onClick={() => setMovieCardsOpen((o) => !o)}
             >
               <span className="dsm-nav-label">
-                <Icon name="add_movie_card" size={14} /> Movie Cards
+                <Icon name="movie_cards" size={14} /> Movie Cards
               </span>
               <span className="dsm-nav-caret">{movieCardsOpen ? "▾" : "▸"}</span>
             </button>
@@ -173,7 +181,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
               onClick={() => selectCategory("texture")}
             >
               <span className="dsm-nav-label">
-                <Icon name="special_effect" size={14} /> Background Texture
+                <Icon name="background_or_texture" size={14} /> Background Texture
               </span>
             </button>
           </nav>
@@ -217,8 +225,14 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
 
             {activeCategory === "palettes" && (
               <div className="dsm-pane">
-                <h3>Color Palettes</h3>
+                <h3>Seasonal Themes</h3>
                 <PaletteEditor activeSeason={activeSeason} onSeasonChange={handleSeasonChange} palette={theme.palette} onChange={updatePalette} />
+                <h4 className="dsm-subhead">{activeSeason} — Calendar Title Placement</h4>
+                <SettingRow label="Position X" icon="horizontal_distance" value={theme.seasonTitle.offsetX} defaultValue={factory.seasonTitle.offsetX} min={-400} max={400} step={0.5} unit="px" onChange={(v) => updateSeasonTitle({ offsetX: v })} />
+                <SettingRow label="Position Y" icon="vertical_distance" value={theme.seasonTitle.offsetY} defaultValue={factory.seasonTitle.offsetY} min={-400} max={400} step={0.5} unit="px" onChange={(v) => updateSeasonTitle({ offsetY: v })} />
+                <SettingRow label="Scale" icon="scale" value={theme.seasonTitle.scale} defaultValue={factory.seasonTitle.scale} min={0.2} max={3} step={0.01} onChange={(v) => updateSeasonTitle({ scale: v })} />
+                <SettingRow label="Kerning" icon="kerning" value={theme.seasonTitle.kerning} defaultValue={factory.seasonTitle.kerning} min={-4} max={20} step={0.5} onChange={(v) => updateSeasonTitle({ kerning: v })} />
+                <SettingRow label="Echo spread" icon="echo_spread" value={theme.seasonTitle.echoSpread} defaultValue={factory.seasonTitle.echoSpread} min={0} max={3} step={0.05} onChange={(v) => updateSeasonTitle({ echoSpread: v })} />
               </div>
             )}
 
@@ -233,7 +247,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
               <div className="dsm-pane">
                 <h3>Background Texture</h3>
                 <label className="drawer-field">
-                  <span><Icon name="special_effect" size={13} title="Texture Style" /> Texture Style</span>
+                  <span className="setting-row-label-icon" title="Texture Style"><Icon name="background_or_texture" size={13} /> <span className="setting-row-label-subtle">Texture Style</span></span>
                   <select
                     value={theme.backgroundTexture.style}
                     onChange={(e) => updateTheme({ backgroundTexture: { ...theme.backgroundTexture, style: e.target.value as BackgroundTextureStyle } })}

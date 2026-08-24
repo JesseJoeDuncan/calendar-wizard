@@ -27,6 +27,7 @@
   height: 15px;
   object-fit: contain;
   flex: none;
+  filter: var(--hf-thumb-filter);
 }
 
 .hf-add-row {

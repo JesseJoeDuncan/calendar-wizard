@@ -20,6 +20,20 @@
   flex: none;
 }
 
+.ce-occlude-row {
+  display: flex;
+  gap: 0.7rem;
+}
+
+.ce-occlude-check {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
 .ce-remove {
   display: inline-flex;
   align-items: center;

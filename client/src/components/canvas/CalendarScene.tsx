@@ -106,7 +106,7 @@ export function CalendarScene({
       />
       </Group>
 
-      {xrayTitle && xrayBox && <XrayOverlayNode title={xrayTitle} geometry={xrayBox} />}
+      {xrayTitle && xrayBox && <XrayOverlayNode title={xrayTitle} geometry={xrayBox} cornerRadius={calendar.theme.spacing.primaryRadius} />}
     </Group>
   );
 }

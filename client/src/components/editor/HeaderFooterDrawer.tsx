@@ -1,5 +1,4 @@
 import { SettingRow } from "../SettingRow";
-import { PaletteColorInput } from "../PaletteColorInput";
 import { Icon, type IconName } from "../Icon";
 import { VisibilityToggle } from "../VisibilityToggle";
 import { CustomElementEditor } from "../CustomElementEditor";
@@ -42,9 +41,11 @@ const FOOTER_SHAPE_OPTIONS: { value: FooterShapeVariant; label: string }[] = [
 ];
 
 export function HeaderFooterDrawer({ calendar, onChange, onClose, variant = "editor", embedded = false, onOpenDefaultSettings }: Props) {
-  const { headerFooter, seasonTitle, palette } = calendar.theme;
+  const { headerFooter, seasonTitle } = calendar.theme;
   const defaults = getDefaultTheme(calendar.season);
-  const showColors = variant === "editor";
+  // In the Default Settings modal, the season title's placement/scale/kerning live in the Seasonal
+  // Themes tab instead (so all 5 seasons' values are visible together) — this section is redundant there.
+  const showSeasonTitle = variant === "editor";
 
   function updateHeaderFooter(patch: Partial<CalendarHeaderFooter>) {
     onChange({ theme: { ...calendar.theme, headerFooter: { ...headerFooter, ...patch } } });
@@ -106,26 +107,20 @@ export function HeaderFooterDrawer({ calendar, onChange, onClose, variant = "edi
         </div>
       </div>
 
-      <CollapsibleSection
-        title="Season title"
-        icon="title_element"
-        defaultOpen
-        headExtra={<VisibilityToggle visible={seasonTitle.visible} onChange={(visible) => updateSeasonTitle({ visible })} />}
-      >
-        <SettingRow label="Position X" icon="horizontal_distance" value={seasonTitle.offsetX} defaultValue={defaults.seasonTitle.offsetX} min={-400} max={400} step={0.5} unit="px" onChange={(v) => updateSeasonTitle({ offsetX: v })} />
-        <SettingRow label="Position Y" icon="vertical_distance" value={seasonTitle.offsetY} defaultValue={defaults.seasonTitle.offsetY} min={-400} max={400} step={0.5} unit="px" onChange={(v) => updateSeasonTitle({ offsetY: v })} />
-        <SettingRow label="Scale" icon="scale" value={seasonTitle.scale} defaultValue={defaults.seasonTitle.scale} min={0.2} max={3} step={0.01} onChange={(v) => updateSeasonTitle({ scale: v })} />
-        <SettingRow label="Kerning" icon="kerning" value={seasonTitle.kerning} defaultValue={defaults.seasonTitle.kerning} min={-4} max={20} step={0.5} onChange={(v) => updateSeasonTitle({ kerning: v })} />
-        <SettingRow label="Echo spread" value={seasonTitle.echoSpread} defaultValue={defaults.seasonTitle.echoSpread} min={0} max={3} step={0.05} onChange={(v) => updateSeasonTitle({ echoSpread: v })} />
-        {showColors && (
-          <>
-            <PaletteColorInput label="Front color" value={seasonTitle.frontColor} defaultValue={defaults.seasonTitle.frontColor} palette={palette} onChange={(hex) => updateSeasonTitle({ frontColor: hex })} />
-            <PaletteColorInput label="Echo 1 color" value={seasonTitle.echo1Color} defaultValue={defaults.seasonTitle.echo1Color} palette={palette} onChange={(hex) => updateSeasonTitle({ echo1Color: hex })} />
-            <PaletteColorInput label="Echo 2 color" value={seasonTitle.echo2Color} defaultValue={defaults.seasonTitle.echo2Color} palette={palette} onChange={(hex) => updateSeasonTitle({ echo2Color: hex })} />
-            <PaletteColorInput label="Echo 3 color" value={seasonTitle.echo3Color} defaultValue={defaults.seasonTitle.echo3Color} palette={palette} onChange={(hex) => updateSeasonTitle({ echo3Color: hex })} />
-          </>
-        )}
-      </CollapsibleSection>
+      {showSeasonTitle && (
+        <CollapsibleSection
+          title="Season title"
+          icon="title_element"
+          defaultOpen
+          headExtra={<VisibilityToggle visible={seasonTitle.visible} onChange={(visible) => updateSeasonTitle({ visible })} />}
+        >
+          <SettingRow label="Position X" icon="horizontal_distance" value={seasonTitle.offsetX} defaultValue={defaults.seasonTitle.offsetX} min={-400} max={400} step={0.5} unit="px" onChange={(v) => updateSeasonTitle({ offsetX: v })} />
+          <SettingRow label="Position Y" icon="vertical_distance" value={seasonTitle.offsetY} defaultValue={defaults.seasonTitle.offsetY} min={-400} max={400} step={0.5} unit="px" onChange={(v) => updateSeasonTitle({ offsetY: v })} />
+          <SettingRow label="Scale" icon="scale" value={seasonTitle.scale} defaultValue={defaults.seasonTitle.scale} min={0.2} max={3} step={0.01} onChange={(v) => updateSeasonTitle({ scale: v })} />
+          <SettingRow label="Kerning" icon="kerning" value={seasonTitle.kerning} defaultValue={defaults.seasonTitle.kerning} min={-4} max={20} step={0.5} onChange={(v) => updateSeasonTitle({ kerning: v })} />
+          <SettingRow label="Echo spread" icon="echo_spread" value={seasonTitle.echoSpread} defaultValue={defaults.seasonTitle.echoSpread} min={0} max={3} step={0.05} onChange={(v) => updateSeasonTitle({ echoSpread: v })} />
+        </CollapsibleSection>
+      )}
 
       <div className="drawer-section">
         <h4>Elements</h4>
@@ -140,55 +135,20 @@ export function HeaderFooterDrawer({ calendar, onChange, onClose, variant = "edi
               iconNode={THUMBNAIL_ICON_IDS.has(id) ? <img className="hf-elem-thumb" src={getElementAnchor(id, headerFooter.footerShapeVariant).asset} alt="" /> : undefined}
               headExtra={<VisibilityToggle visible={style.visible} onChange={(visible) => updateElement(id, { visible })} />}
             >
-              {showColors && (
-                <PaletteColorInput
-                  label={style.echo ? "Front color" : "Color"}
-                  value={style.color}
-                  defaultValue={defaultStyle.color}
-                  palette={palette}
-                  onChange={(hex) => updateElement(id, { color: hex })}
-                />
-              )}
               <SettingRow label="Position X" icon="horizontal_distance" value={style.offsetX} defaultValue={defaultStyle.offsetX} min={-400} max={400} step={0.5} unit="px" onChange={(v) => updateElement(id, { offsetX: v })} />
               <SettingRow label="Position Y" icon="vertical_distance" value={style.offsetY} defaultValue={defaultStyle.offsetY} min={-400} max={400} step={0.5} unit="px" onChange={(v) => updateElement(id, { offsetY: v })} />
               <SettingRow label="Scale" icon="scale" value={style.scale} defaultValue={defaultStyle.scale} min={0.1} max={4} step={0.01} onChange={(v) => updateElement(id, { scale: v })} />
               {style.echo && defaultStyle.echo && (
-                <>
-                  <SettingRow
-                    label="Echo spread"
-                    value={style.echo.echoSpread}
-                    defaultValue={defaultStyle.echo.echoSpread}
-                    min={0}
-                    max={3}
-                    step={0.05}
-                    onChange={(v) => updateElementEcho(id, { echoSpread: v })}
-                  />
-                  {showColors && (
-                    <>
-                      <PaletteColorInput
-                        label="Echo 1 color"
-                        value={style.echo.echo1Color}
-                        defaultValue={defaultStyle.echo.echo1Color}
-                        palette={palette}
-                        onChange={(hex) => updateElementEcho(id, { echo1Color: hex })}
-                      />
-                      <PaletteColorInput
-                        label="Echo 2 color"
-                        value={style.echo.echo2Color}
-                        defaultValue={defaultStyle.echo.echo2Color}
-                        palette={palette}
-                        onChange={(hex) => updateElementEcho(id, { echo2Color: hex })}
-                      />
-                      <PaletteColorInput
-                        label="Echo 3 color"
-                        value={style.echo.echo3Color}
-                        defaultValue={defaultStyle.echo.echo3Color}
-                        palette={palette}
-                        onChange={(hex) => updateElementEcho(id, { echo3Color: hex })}
-                      />
-                    </>
-                  )}
-                </>
+                <SettingRow
+                  label="Echo spread"
+                  icon="echo_spread"
+                  value={style.echo.echoSpread}
+                  defaultValue={defaultStyle.echo.echoSpread}
+                  min={0}
+                  max={3}
+                  step={0.05}
+                  onChange={(v) => updateElementEcho(id, { echoSpread: v })}
+                />
               )}
             </CollapsibleSection>
           );
@@ -201,7 +161,7 @@ export function HeaderFooterDrawer({ calendar, onChange, onClose, variant = "edi
             icon={el.kind === "text" ? "text_element" : "image"}
             headExtra={<VisibilityToggle visible={el.visible} onChange={(visible) => updateCustomElement(el.id, { visible })} />}
           >
-            <CustomElementEditor element={el} onChange={(patch) => updateCustomElement(el.id, patch)} onRemove={() => removeCustomElement(el.id)} offsetRange={400} />
+            <CustomElementEditor element={el} onChange={(patch) => updateCustomElement(el.id, patch)} onRemove={() => removeCustomElement(el.id)} offsetRange={1000} />
           </CollapsibleSection>
         ))}
 
