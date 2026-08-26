@@ -242,39 +242,6 @@
   flex: 1;
 }
 
-.badge-field-group {
-  margin-bottom: 0.5rem;
-}
-
-.badge-field {
-  display: flex;
-  gap: 0.4rem;
-  margin-bottom: 0.3rem;
-}
-
-.occlude-row {
-  display: flex;
-  gap: 0.7rem;
-}
-
-.occlude-check {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.7rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.badge-field .field-input {
-  flex: 1;
-}
-
-.badge-style-select {
-  flex: none;
-  width: 5rem;
-}
-
 .img-transform-row {
   display: flex;
   gap: 0.3rem;
@@ -300,4 +267,62 @@
   margin-top: 1rem;
   padding-top: 0.8rem;
   border-top: 1px dashed var(--border-strong);
+}
+
+.special-add-wrap {
+  position: relative;
+}
+
+.special-add-wrap .series-add {
+  width: 100%;
+}
+
+.special-add-panel {
+  position: absolute;
+  bottom: calc(100% + 0.3rem);
+  left: 0;
+  right: 0;
+  z-index: 91;
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  padding: 0.3rem;
+}
+
+.special-add-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.6rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.special-add-item:hover {
+  background: var(--surface-3);
+  color: var(--accent);
+}
+
+.special-add-item:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.special-add-item:disabled:hover {
+  background: none;
+  color: var(--text-muted);
+}
+
+.ribbon-size-btn {
+  width: auto;
+  padding: 0 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 700;
 }

@@ -1,4 +1,5 @@
 import type { Calendar, CalendarSummary, ImageCandidate, MpaRating, Season } from "../types/calendar";
+import type { CutoutRegion } from "./cutoutCompositing";
 
 async function json<T>(resPromise: Promise<Response>): Promise<T> {
   const res = await resPromise;
@@ -86,4 +87,41 @@ export const api = {
         body: JSON.stringify({ candidates, titleName }),
       })
     ),
+
+  // Subject Cut-out special element's "Auto Cut-out" button.
+  getRemoveBgUsage: () => json<RemoveBgUsage>(fetch("/api/cutout/usage")),
+
+  autoCutout: (url: string) =>
+    json<{ cutoutUrl: string; usage: RemoveBgUsage; history: CutoutHistoryEntry[] }>(
+      fetch("/api/cutout/auto", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      })
+    ),
+
+  getCutoutHistory: (sourceUrl: string) => json<{ entries: CutoutHistoryEntry[] }>(fetch(`/api/cutout/history?url=${encodeURIComponent(sourceUrl)}`)),
+
+  addCutoutHistory: (sourceUrl: string, entry: { url: string; kind: "auto" | "manual"; regions?: CutoutRegion[] }) =>
+    json<{ entries: CutoutHistoryEntry[] }>(
+      fetch("/api/cutout/history", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sourceUrl, ...entry }),
+      })
+    ),
 };
+
+export interface RemoveBgUsage {
+  used: number;
+  limit: number;
+  resetsAt: string;
+}
+
+export interface CutoutHistoryEntry {
+  id: string;
+  url: string;
+  kind: "auto" | "manual";
+  regions?: CutoutRegion[];
+  createdAt: string;
+}

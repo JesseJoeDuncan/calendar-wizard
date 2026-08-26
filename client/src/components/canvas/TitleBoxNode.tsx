@@ -8,11 +8,13 @@ import type { BoxLayout, CornerWeight } from "../../lib/layoutEngine";
 import { placeholderGradient } from "../../lib/placeholderPalette";
 import { roundedRectPath } from "../../lib/roundedRectPath";
 import { measureTextWidth } from "../../lib/textMeasure";
-import type { CalendarSpacing, CardTextDefaults, DropShadowSettings, Title } from "../../types/calendar";
+import type { AnniversaryBadgeElement, CalendarSpacing, CardTextDefaults, CutoutElement, DropShadowSettings, RibbonElement, Title } from "../../types/calendar";
 import { proxiedImageUrl } from "../../lib/imageProxy";
-import { BadgeNode } from "./BadgeNode";
+import { AnniversaryBadgeNode } from "./AnniversaryBadgeNode";
 import { CustomElementNode } from "./CustomElementNode";
+import { CutoutElementNode } from "./CutoutElementNode";
 import { MpaBadge } from "./MpaBadge";
+import { RibbonElementNode } from "./RibbonElementNode";
 import { RichWordText } from "./RichWordText";
 
 interface Props {
@@ -146,24 +148,30 @@ export function TitleBoxNode({
   const ratingCenterX = cardText.rating.snapToRuntimeX ? runtimeCenterX + title.ratingStyle.offsetX : x + w - cardText.runtime.marginX - ratingSize / 2 + title.ratingStyle.offsetX;
   const ratingCenterY = y + h - cardText.runtime.marginY - ratingSize / 2 + title.ratingStyle.offsetY;
 
-  // Badges and custom elements default to sitting between the base image and the date/title text
-  // (occluding only the image); each can opt in to occluding date and/or title text too. Since the
-  // date renders before the title in paint order below, "occludes title" alone is sufficient to
-  // land an element above both.
+  const anniversaryBadges = title.specialElements.filter((e): e is AnniversaryBadgeElement => e.kind === "badge");
+  const ribbons = title.specialElements.filter((e): e is RibbonElement => e.kind === "ribbon");
+  const cutouts = title.specialElements.filter((e): e is CutoutElement => e.kind === "cutout");
+
+  // Anniversary badges and custom elements default to sitting between the base image and the
+  // date/title text (occluding only the image); custom elements and cutouts can opt in to occluding
+  // date and/or title text too (cutouts default to occluding the date, since a subject popping out
+  // of its frame reads better in front of it). Since the date renders before the title in paint order
+  // below, "occludes title" alone is sufficient to land an element above both. Ribbons are handled
+  // entirely separately (see below the clipped Group) — they sit unclipped, in front of the whole
+  // card, not among these layers.
   const extraLayers = [
-    ...title.badges.map((b, i) => ({ kind: "badge" as const, id: b.id, index: i, occludeDate: b.occludeDate ?? false, occludeTitle: b.occludeTitle ?? false, badge: b })),
+    ...anniversaryBadges.map((b) => ({ kind: "badge" as const, id: b.id, occludeDate: false, occludeTitle: false, badge: b })),
     ...title.customElements.map((el) => ({ kind: "custom" as const, id: el.id, occludeDate: el.occludeDate ?? false, occludeTitle: el.occludeTitle ?? false, element: el })),
+    ...cutouts.map((c) => ({ kind: "cutout" as const, id: c.id, occludeDate: c.occludeDate, occludeTitle: c.occludeTitle, cutout: c })),
   ];
   const layersBeforeDate = extraLayers.filter((l) => !l.occludeDate && !l.occludeTitle);
   const layersAfterDate = extraLayers.filter((l) => l.occludeDate && !l.occludeTitle);
   const layersAfterTitle = extraLayers.filter((l) => l.occludeTitle);
 
   function renderLayer(l: (typeof extraLayers)[number]) {
-    return l.kind === "badge" ? (
-      <BadgeNode key={l.id} badge={l.badge} boxX={x} boxY={y} boxW={w} boxH={h} stackIndex={l.index} />
-    ) : (
-      <CustomElementNode key={l.id} element={l.element} anchorX={x + w / 2} anchorY={y + h / 2} />
-    );
+    if (l.kind === "badge") return <AnniversaryBadgeNode key={l.id} badge={l.badge} anchorX={x + w / 2} anchorY={y + h / 2} />;
+    if (l.kind === "cutout") return <CutoutElementNode key={l.id} cutout={l.cutout} image={title.image} geometry={geometry} />;
+    return <CustomElementNode key={l.id} element={l.element} anchorX={x + w / 2} anchorY={y + h / 2} />;
   }
 
   return (
@@ -312,6 +320,12 @@ export function TitleBoxNode({
           />
         )}
       </Group>
+
+      {/* Ribbons sit outside the clipped Group above — unlike every other layer, they're not
+          contained by the card's bounds and paint in front of the whole card, not just its face. */}
+      {ribbons.map((r) => (
+        <RibbonElementNode key={r.id} ribbon={r} boxX={x} boxY={y} boxW={w} />
+      ))}
     </>
   );
 }

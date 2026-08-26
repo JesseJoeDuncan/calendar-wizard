@@ -5,6 +5,8 @@ server/.env
 server/data/calendars/*.json
 server/data/cache/
 server/data/uploads/
+server/data/cutout-history/
+server/data/removebg-usage.json
 client/dist/
 *.log
 .claude/settings.local.json

@@ -51,3 +51,15 @@
 .ce-remove:hover {
   text-decoration: underline;
 }
+
+/* .drawer-field's shared `span { width: 8rem }` is sized for a text label — here the span is just an
+   icon, so that fixed width starves the select of room and pushes it past the panel's right edge. */
+.drawer-field.ce-font-field span {
+  width: auto;
+  flex: none;
+}
+
+.drawer-field.ce-font-field select {
+  flex: 1;
+  min-width: 0;
+}

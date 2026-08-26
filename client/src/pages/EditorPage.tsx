@@ -94,6 +94,11 @@ export function EditorPage() {
             dateVisible: t.dateVisible ?? true,
             runtimeVisible: t.runtimeVisible ?? true,
             customElements: t.customElements ?? [],
+            specialElements: (t.specialElements ?? []).map((e) =>
+              e.kind === "ribbon"
+                ? { ...e, offsetX: e.offsetX ?? 0, offsetY: e.offsetY ?? 0, textKerning: e.textKerning ?? 0, textFillPct: e.textFillPct ?? 85, textOffset: e.textOffset ?? 0 }
+                : e
+            ),
             image: t.image ? { ...t.image, rotation: t.image.rotation ?? 0, flipHorizontal: t.image.flipHorizontal ?? false, flipVertical: t.image.flipVertical ?? false } : t.image,
           })),
           theme: deepMergeDefaults(defaults, fetched.theme),
@@ -333,7 +338,9 @@ export function EditorPage() {
   }
 
   const selectedTitle = calendar.titles.find((t) => t.id === selectedTitleId) ?? null;
-  const selectedBoxWidth = selectedTitleId ? geometry.rows.flatMap((r) => r.boxes).find((b) => b.titleId === selectedTitleId)?.w ?? null : null;
+  const selectedBox = selectedTitleId ? geometry.rows.flatMap((r) => r.boxes).find((b) => b.titleId === selectedTitleId) ?? null : null;
+  const selectedBoxWidth = selectedBox?.w ?? null;
+  const selectedBoxHeight = selectedBox?.h ?? null;
   const allSummaries: CalendarSummary[] = summaries.some((s) => s.id === calendar.id)
     ? summaries
     : [...summaries, { id: calendar.id, season: calendar.season, customSeasonLabel: calendar.customSeasonLabel, customName: calendar.customName, year: calendar.year, updatedAt: calendar.updatedAt, createdAt: calendar.createdAt }];
@@ -406,6 +413,7 @@ export function EditorPage() {
             calendar={calendar}
             title={selectedTitle}
             boxWidth={selectedBoxWidth}
+            boxHeight={selectedBoxHeight}
             onChange={(next) => updateCalendar({ titles: calendar.titles.map((t) => (t.id === next.id ? next : t)) })}
             onBack={() => setSelectedTitleId(null)}
             xrayOn={xrayOn}

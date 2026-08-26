@@ -44,7 +44,7 @@ export function CustomElementEditor({ element, onChange, onRemove, offsetRange, 
             value={element.text ?? ""}
             onChange={(e) => onChange({ text: e.target.value })}
           />
-          <label className="drawer-field">
+          <label className="drawer-field ce-font-field">
             <span title="Font"><Icon name="font" size={13} /></span>
             <select value={element.fontFamily ?? FONT_OPTIONS[0]} onChange={(e) => onChange({ fontFamily: e.target.value })}>
               {FONT_OPTIONS.map((f) => (

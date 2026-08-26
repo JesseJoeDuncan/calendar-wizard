@@ -50,7 +50,7 @@ export function buildSampleCalendar(theme: CalendarTheme, season: Season = "Summ
       dateStyle: { ...DEFAULT_DATE_STYLE },
       dateOffsetX: 0,
       dateOffsetY: 0,
-      badges: [],
+      specialElements: [],
       customElements: [],
       seriesId: i === 4 || i === 5 ? seriesId : undefined,
     };

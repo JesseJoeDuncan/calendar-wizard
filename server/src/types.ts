@@ -2,15 +2,50 @@ export type Season = "Spring" | "Summer" | "Fall" | "Winter" | "Custom";
 
 export type MpaRating = "G" | "PG" | "PG-13" | "R" | "NC-17" | "NR";
 
-export type BadgeStyle = "tag" | "seal" | "ribbon" | "banner";
+export type RibbonSize = "short" | "long";
 
-export interface Badge {
+export interface RibbonElement {
   id: string;
+  kind: "ribbon";
+  visible: boolean;
+  size: RibbonSize;
+  color: string;
+  scale: number;
+  offsetX: number;
+  offsetY: number;
   text: string;
-  style?: BadgeStyle;
-  occludeDate?: boolean;
-  occludeTitle?: boolean;
+  textColor: string;
+  textFontFamily: string;
+  textKerning: number;
+  textFillPct: number;
+  textOffset: number;
 }
+
+export type AnniversaryYears = 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 75 | 80 | 85 | 90 | 95 | 100;
+
+export interface AnniversaryBadgeElement {
+  id: string;
+  kind: "badge";
+  visible: boolean;
+  years: AnniversaryYears;
+  offsetX: number;
+  offsetY: number;
+  rotation: number;
+  scale: number;
+  dropShadowOpacity: number;
+}
+
+export interface CutoutElement {
+  id: string;
+  kind: "cutout";
+  visible: boolean;
+  imageUrl: string;
+  opacity: number;
+  occludeDate: boolean;
+  occludeTitle: boolean;
+}
+
+export type SpecialElement = RibbonElement | AnniversaryBadgeElement | CutoutElement;
 
 export interface ImageState {
   source: "tmdb" | "upload";
@@ -102,7 +137,7 @@ export interface Title {
   dateStyle: DateTextStyle;
   dateOffsetX: number;
   dateOffsetY: number;
-  badges: Badge[];
+  specialElements?: SpecialElement[];
   customElements?: CustomElementStyle[];
   seriesId?: string;
 }

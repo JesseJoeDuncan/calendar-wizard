@@ -254,7 +254,7 @@ export function StartPage() {
         dateStyle: { ...DEFAULT_DATE_STYLE },
         dateOffsetX: 0,
         dateOffsetY: 0,
-        badges: [],
+        specialElements: [],
         customElements: [],
         seriesId: t.seriesId && seriesIds.has(t.seriesId) ? t.seriesId : undefined,
       }));

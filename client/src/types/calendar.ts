@@ -2,17 +2,64 @@ export type Season = "Spring" | "Summer" | "Fall" | "Winter" | "Custom";
 
 export type MpaRating = "G" | "PG" | "PG-13" | "R" | "NC-17" | "NR";
 
-export type BadgeStyle = "tag" | "seal" | "ribbon" | "banner";
+export type RibbonSize = "short" | "long";
 
-export interface Badge {
+/** A colorized corner ribbon banner — see lib/ribbonGeometry.ts for how it's placed so its folded ends meet the card's top and right borders exactly. Layers in front of the entire card, unclipped. */
+export interface RibbonElement {
   id: string;
+  kind: "ribbon";
+  visible: boolean;
+  size: RibbonSize;
+  /** Tint applied to the (greyscale) ribbon artwork. */
+  color: string;
+  scale: number;
+  /** Small manual nudge (a few px) on top of the algorithmic corner placement — for when the automatic fold alignment reads a hair off. Moves the ribbon and its text together. */
+  offsetX: number;
+  offsetY: number;
   text: string;
-  style?: BadgeStyle;
-  /** When true, this badge paints above the date text (default: below it, so date text stays legible). */
-  occludeDate?: boolean;
-  /** When true, this badge paints above the title text (default: below it). */
-  occludeTitle?: boolean;
+  textColor: string;
+  textFontFamily: string;
+  textKerning: number;
+  /** What % of the strip's width the text's (angled) height fills — auto-sizing default is 85, user can override 10-100. */
+  textFillPct: number;
+  /** Small manual nudge along the axis perpendicular to the ribbon's length (the strip's own width direction) — the text's only position control, since its along-length placement is fully automatic. */
+  textOffset: number;
 }
+
+/** Anniversary years the badge dropdown offers, in 5-year steps through a century — matches the bundled `${n}yr.png` artwork. */
+export type AnniversaryYears = 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 75 | 80 | 85 | 90 | 95 | 100;
+
+/** A full-color anniversary seal graphic — a normal per-card layer (clipped to the card like everything else). */
+export interface AnniversaryBadgeElement {
+  id: string;
+  kind: "badge";
+  visible: boolean;
+  years: AnniversaryYears;
+  offsetX: number;
+  offsetY: number;
+  rotation: number;
+  scale: number;
+  dropShadowOpacity: number;
+}
+
+/**
+ * A masked cutout of the card's own image (subject isolated from its background), produced either
+ * by the manual polygon lasso tool or by remove.bg — either way stored as a plain RGBA PNG at the
+ * source image's own aspect ratio, transparent outside the selected subject. Deliberately has no
+ * offsetX/offsetY/scale/rotation of its own: it always tracks the card's Title.image transform
+ * directly (see CutoutElementNode / CutoutEditor), so moving either one moves both together.
+ */
+export interface CutoutElement {
+  id: string;
+  kind: "cutout";
+  visible: boolean;
+  imageUrl: string;
+  opacity: number;
+  occludeDate: boolean;
+  occludeTitle: boolean;
+}
+
+export type SpecialElement = RibbonElement | AnniversaryBadgeElement | CutoutElement;
 
 export interface ImageState {
   source: "tmdb" | "upload";
@@ -116,7 +163,7 @@ export interface Title {
   dateStyle: DateTextStyle;
   dateOffsetX: number;
   dateOffsetY: number;
-  badges: Badge[];
+  specialElements: SpecialElement[];
   customElements: CustomElementStyle[];
   seriesId?: string;
 }

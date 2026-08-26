@@ -70,7 +70,7 @@ export function makeEmptyTitle(id: string, date: string): Title {
     dateStyle: { ...DEFAULT_DATE_STYLE },
     dateOffsetX: 0,
     dateOffsetY: 0,
-    badges: [],
+    specialElements: [],
   };
 }
 

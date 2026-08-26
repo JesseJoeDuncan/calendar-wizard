@@ -1,13 +1,18 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { SettingRow } from "../SettingRow";
 import { Icon } from "../Icon";
 import { VisibilityToggle } from "../VisibilityToggle";
 import { CustomElementEditor } from "../CustomElementEditor";
+import { RibbonEditor } from "../RibbonEditor";
+import { AnniversaryBadgeEditor } from "../AnniversaryBadgeEditor";
+import { CutoutEditor } from "../CutoutEditor";
+import { CutoutModal } from "../CutoutModal";
 import { api } from "../../lib/api";
 import { computeAutoFitTitleText } from "../../lib/autoFitText";
 import { nextId } from "../../lib/draftTypes";
 import { proxiedImageUrl } from "../../lib/imageProxy";
-import type { Calendar, CustomElementKind, ImageCandidate, MpaRating, Title } from "../../types/calendar";
+import { makeAnniversaryBadgeElement, makeCutoutElement, makeRibbonElement } from "../../lib/specialElementDefaults";
+import type { Calendar, CustomElementKind, ImageCandidate, MpaRating, SpecialElement, Title } from "../../types/calendar";
 import { CollapsibleSection } from "./CollapsibleSection";
 import "./DetailsPanel.css";
 
@@ -17,14 +22,17 @@ interface Props {
   calendar: Calendar;
   title: Title;
   boxWidth: number | null;
+  boxHeight: number | null;
   onChange: (next: Title) => void;
   onBack: () => void;
   xrayOn: boolean;
   onToggleXray: (on: boolean) => void;
 }
 
-export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xrayOn, onToggleXray }: Props) {
+export function DetailsPanel({ calendar, title, boxWidth, boxHeight, onChange, onBack, xrayOn, onToggleXray }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [addSpecialMenuOpen, setAddSpecialMenuOpen] = useState(false);
+  const [cutoutModalOpen, setCutoutModalOpen] = useState(false);
 
   function pickCandidate(candidate: ImageCandidate) {
     onChange({
@@ -59,16 +67,33 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
     onChange({ ...title, image: { ...title.image, flipVertical: !title.image.flipVertical } });
   }
 
-  function addBadge() {
-    onChange({ ...title, badges: [...title.badges, { id: nextId("badge"), text: "" }] });
+  function addSpecialElement(kind: SpecialElement["kind"]) {
+    setAddSpecialMenuOpen(false);
+    if (kind === "cutout") {
+      setCutoutModalOpen(true);
+      return;
+    }
+    const el =
+      kind === "ribbon"
+        ? makeRibbonElement(boxWidth)
+        : makeAnniversaryBadgeElement(boxWidth, boxHeight, calendar.theme.cardText.date.marginX, calendar.theme.cardText.date.marginY);
+    onChange({ ...title, specialElements: [...title.specialElements, el] });
   }
 
-  function updateBadge(id: string, patch: Partial<Title["badges"][number]>) {
-    onChange({ ...title, badges: title.badges.map((b) => (b.id === id ? { ...b, ...patch } : b)) });
+  function addCutoutFromModal(cutoutImageUrl: string) {
+    onChange({ ...title, specialElements: [...title.specialElements, makeCutoutElement(cutoutImageUrl)] });
+    setCutoutModalOpen(false);
   }
 
-  function removeBadge(id: string) {
-    onChange({ ...title, badges: title.badges.filter((b) => b.id !== id) });
+  function updateSpecialElement(id: string, patch: Partial<SpecialElement>) {
+    onChange({
+      ...title,
+      specialElements: title.specialElements.map((e) => (e.id === id ? ({ ...e, ...patch } as SpecialElement) : e)),
+    });
+  }
+
+  function removeSpecialElement(id: string) {
+    onChange({ ...title, specialElements: title.specialElements.filter((e) => e.id !== id) });
   }
 
   function updateWordSize(index: number, size: number) {
@@ -445,36 +470,37 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
         />
       </CollapsibleSection>
 
-      {title.badges.length > 0 && (
-        <CollapsibleSection title="Special elements" icon="special_element" defaultOpen>
-          {title.badges.map((b) => (
-            <div className="badge-field-group" key={b.id}>
-              <div className="badge-field">
-                <input className="field-input" value={b.text} placeholder="e.g. Live Musical Accompaniment" onChange={(e) => updateBadge(b.id, { text: e.target.value })} />
-                <select className="field-input badge-style-select" value={b.style ?? "tag"} onChange={(e) => updateBadge(b.id, { style: e.target.value as Title["badges"][number]["style"] })}>
-                  <option value="tag">Tag</option>
-                  <option value="seal">Seal</option>
-                  <option value="ribbon">Ribbon</option>
-                  <option value="banner">Banner</option>
-                </select>
-                <button type="button" className="del-btn" onClick={() => removeBadge(b.id)} title="Remove special element">
-                  <Icon name="remove_special_element" size={15} />
-                </button>
-              </div>
-              <div className="occlude-row">
-                <label className="occlude-check">
-                  <input type="checkbox" checked={b.occludeDate ?? false} onChange={(e) => updateBadge(b.id, { occludeDate: e.target.checked })} />
-                  Occlude date
-                </label>
-                <label className="occlude-check">
-                  <input type="checkbox" checked={b.occludeTitle ?? false} onChange={(e) => updateBadge(b.id, { occludeTitle: e.target.checked })} />
-                  Occlude title
-                </label>
-              </div>
-            </div>
-          ))}
+      {title.specialElements.map((el) => (
+        <CollapsibleSection
+          key={el.id}
+          title={el.kind === "ribbon" ? "Ribbon" : el.kind === "badge" ? `${el.years}th Anniversary Badge` : "Subject Cut-out"}
+          icon={el.kind === "cutout" ? "cut_out" : "special_element"}
+          defaultOpen
+          headExtra={<VisibilityToggle visible={el.visible} onChange={(visible) => updateSpecialElement(el.id, { visible })} />}
+        >
+          {el.kind === "ribbon" && <RibbonEditor ribbon={el} boxWidth={boxWidth} onChange={(patch) => updateSpecialElement(el.id, patch)} onRemove={() => removeSpecialElement(el.id)} />}
+          {el.kind === "badge" && (
+            <AnniversaryBadgeEditor
+              badge={el}
+              boxWidth={boxWidth}
+              boxHeight={boxHeight}
+              dateMarginX={calendar.theme.cardText.date.marginX}
+              dateMarginY={calendar.theme.cardText.date.marginY}
+              onChange={(patch) => updateSpecialElement(el.id, patch)}
+              onRemove={() => removeSpecialElement(el.id)}
+            />
+          )}
+          {el.kind === "cutout" && (
+            <CutoutEditor
+              cutout={el}
+              image={title.image}
+              onChange={(patch) => updateSpecialElement(el.id, patch)}
+              onImageChange={(patch) => onChange({ ...title, image: title.image ? { ...title.image, ...patch } : title.image })}
+              onRemove={() => removeSpecialElement(el.id)}
+            />
+          )}
         </CollapsibleSection>
-      )}
+      ))}
 
       {title.customElements.map((el) => (
         <CollapsibleSection
@@ -495,10 +521,30 @@ export function DetailsPanel({ calendar, title, boxWidth, onChange, onBack, xray
         <button type="button" className="series-add" onClick={() => addCustomElement("text")}>
           <Icon name="add_text_element" size={14} /> Add Text Element
         </button>
-        <button type="button" className="series-add" onClick={addBadge}>
-          <Icon name="add_special_element" size={14} /> Add Special Element
-        </button>
+        <div className="special-add-wrap">
+          <button type="button" className="series-add" onClick={() => setAddSpecialMenuOpen((o) => !o)}>
+            <Icon name="add_special_element" size={14} /> Add Special Element
+          </button>
+          {addSpecialMenuOpen && (
+            <>
+              <div className="cw-backdrop" onClick={() => setAddSpecialMenuOpen(false)} />
+              <div className="special-add-panel">
+                <button type="button" className="special-add-item" onClick={() => addSpecialElement("ribbon")}>
+                  Ribbon
+                </button>
+                <button type="button" className="special-add-item" onClick={() => addSpecialElement("badge")}>
+                  Anniversary Badge
+                </button>
+                <button type="button" className="special-add-item" disabled={!title.image} title={title.image ? undefined : "Add an image to this card first"} onClick={() => addSpecialElement("cutout")}>
+                  Subject Cut-out
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
+
+      {cutoutModalOpen && title.image && <CutoutModal sourceUrl={title.image.url} onClose={() => setCutoutModalOpen(false)} onAdd={addCutoutFromModal} />}
     </div>
   );
 }
