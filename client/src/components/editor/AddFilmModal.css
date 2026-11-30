@@ -1,0 +1,80 @@
+.af-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* No overflow clipping here: the title search's suggestion list drops below its field and may extend past the panel. */
+.af-panel {
+  width: min(560px, 100%);
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow), 0 10px 30px rgba(0, 0, 0, 0.4);
+  padding: 0.9rem 1rem 1rem;
+}
+
+.af-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.af-top h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.af-hint {
+  margin: 0 0 0.8rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.af-field {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.af-field select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.5rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  border-radius: var(--radius-sm);
+}
+
+.af-error {
+  margin-top: 0.8rem;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--danger);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.af-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}

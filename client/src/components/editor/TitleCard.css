@@ -18,8 +18,10 @@
   font-weight: 700;
   font-size: 0.85rem;
   color: var(--text);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0;
   padding: 0.1rem 0;
+  flex: 1;
+  min-width: 0;
 }
 
 .tc-name:focus {
@@ -90,4 +92,38 @@
 
 .tc-details-btn:active {
   border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+}
+
+.tc-head {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+
+.tc-remove {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.3rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.tc-remove:hover {
+  color: var(--danger);
+}
+
+.tc-remove.armed {
+  color: #fff;
+  background: var(--danger);
 }

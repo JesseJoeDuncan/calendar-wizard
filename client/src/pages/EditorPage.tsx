@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { CalendarCanvas } from "../components/canvas/CalendarCanvas";
 import { ExportStage } from "../components/canvas/ExportStage";
 import { DefaultSettingsModal } from "../components/editor/DefaultSettingsModal";
+import { AddFilmModal } from "../components/editor/AddFilmModal";
 import { DetailsPanel } from "../components/editor/DetailsPanel";
 import { HeaderFooterDrawer } from "../components/editor/HeaderFooterDrawer";
 import { Icon } from "../components/Icon";
@@ -20,10 +21,18 @@ import { seedSeriesTextEffects } from "../lib/seriesTextEffects";
 import { duplicateCalendarById, renameCalendarById } from "../lib/calendarActions";
 import { DEFAULT_DATE_STYLE, DEFAULT_RATING_STYLE, DEFAULT_RUNTIME_STYLE, computeGeometry } from "../lib/calendarGeometry";
 import { deepMergeDefaults } from "../lib/deepMerge";
-import { buildLayout, validateTitleCount } from "../lib/layoutEngine";
+import { MAX_TITLES, buildLayout, validateTitleCount } from "../lib/layoutEngine";
+import { reflowTitles } from "../lib/titleReflow";
 import { getAutoSaveMinutes, getDefaultTheme } from "../lib/userDefaults";
-import type { Calendar, CalendarSummary } from "../types/calendar";
+import type { Calendar, CalendarSummary, Series, Title } from "../types/calendar";
 import "./EditorPage.css";
+
+/** Shown after a film is added/removed: what happened and how the re-flow treated each resized card. */
+interface ReflowNotice {
+  message: string;
+  refitCount: number;
+  customizedIds: string[];
+}
 
 const HISTORY_DEBOUNCE_MS = 800;
 const MAX_HISTORY = 50;
@@ -41,6 +50,8 @@ export function EditorPage() {
   const [styleMenuOpen, setStyleMenuOpen] = useState(false);
   const [headerFooterOpen, setHeaderFooterOpen] = useState(false);
   const [defaultSettingsOpen, setDefaultSettingsOpen] = useState(false);
+  const [addFilmOpen, setAddFilmOpen] = useState(false);
+  const [reflowNotice, setReflowNotice] = useState<ReflowNotice | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [past, setPast] = useState<Calendar[]>([]);
   const [future, setFuture] = useState<Calendar[]>([]);
@@ -148,6 +159,13 @@ export function EditorPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calendar?.id, geometry]);
 
+  // The add/remove notice fades on its own unless it's offering a choice (customized cards to re-fit).
+  useEffect(() => {
+    if (!reflowNotice || reflowNotice.customizedIds.length > 0) return;
+    const timer = setTimeout(() => setReflowNotice(null), 12000);
+    return () => clearTimeout(timer);
+  }, [reflowNotice]);
+
   function updateCalendar(patch: Partial<Calendar> | ((prev: Calendar) => Partial<Calendar>)) {
     setCalendar((prev) => {
       if (!prev) return prev;
@@ -165,6 +183,7 @@ export function EditorPage() {
   }
 
   function undo() {
+    setReflowNotice(null); // an add/remove notice describes the state we're leaving
     if (past.length === 0 || !calendar) return;
     const prevState = past[past.length - 1];
     setPast((p) => p.slice(0, -1));
@@ -174,6 +193,7 @@ export function EditorPage() {
   }
 
   function redo() {
+    setReflowNotice(null); // an add/remove notice describes the state we're leaving
     if (future.length === 0 || !calendar) return;
     const nextState = future[0];
     setFuture((f) => f.slice(1));
@@ -190,6 +210,60 @@ export function EditorPage() {
         titleIds: newSeriesId === s.id ? [...s.titleIds.filter((tid) => tid !== titleId), titleId] : s.titleIds.filter((tid) => tid !== titleId),
       })),
     });
+  }
+
+  /**
+   * Applies a changed film list. The layout engine re-flows the grid on its own (it's a pure function
+   * of the list); this just commits the new list and lets reflowTitles re-fit title text on cards that
+   * changed width — but only where the text was still the untouched automatic fit.
+   */
+  function applyTitleListChange(nextTitles: Title[], nextSeries: Series[], message: string) {
+    if (!calendar) return;
+    const result = reflowTitles(calendar, nextTitles, nextSeries);
+    updateCalendar({ titles: result.titles, series: nextSeries });
+    setReflowNotice({ message, refitCount: result.refitIds.length, customizedIds: result.customizedIds });
+  }
+
+  function handleRemoveTitle(titleId: string) {
+    if (!calendar) return;
+    const removed = calendar.titles.find((t) => t.id === titleId);
+    if (!removed) return;
+    if (selectedTitleId === titleId) {
+      setSelectedTitleId(null);
+      setXrayOn(false);
+    }
+    applyTitleListChange(
+      calendar.titles.filter((t) => t.id !== titleId),
+      calendar.series.map((s) => ({ ...s, titleIds: s.titleIds.filter((tid) => tid !== titleId) })),
+      `Removed “${removed.name || "Untitled"}”.`
+    );
+  }
+
+  function handleAddFilm(newTitle: Title) {
+    if (!calendar) return;
+    // Keep the sidebar list in date order too (the layout sorts by date regardless).
+    const at = calendar.titles.findIndex((t) => t.date > newTitle.date);
+    const nextTitles = at === -1 ? [...calendar.titles, newTitle] : [...calendar.titles.slice(0, at), newTitle, ...calendar.titles.slice(at)];
+    const nextSeries = newTitle.seriesId ? calendar.series.map((s) => (s.id === newTitle.seriesId ? { ...s, titleIds: [...s.titleIds, newTitle.id] } : s)) : calendar.series;
+    setAddFilmOpen(false);
+    applyTitleListChange(nextTitles, nextSeries, `Added “${newTitle.name}”.`);
+  }
+
+  /** The notice's opt-in button: re-fit title text on resized cards that had custom text settings. */
+  function handleRefitCustomized(ids: string[]) {
+    if (!calendar || !geometry) return;
+    const widths = new Map<string, number>();
+    for (const row of geometry.rows) for (const box of row.boxes) widths.set(box.titleId, box.w);
+    const { fontFamily, wrapCharThreshold } = calendar.theme.cardText.title;
+    updateCalendar({
+      titles: calendar.titles.map((t) => {
+        const w = widths.get(t.id);
+        if (!ids.includes(t.id) || !w || !t.name) return t;
+        const fit = computeAutoFitTitleText(t.name, w, t.titleTextStyle.wrapCharThreshold ?? wrapCharThreshold, fontFamily);
+        return { ...t, titleTextStyle: { ...t.titleTextStyle, fontSize: fit.fontSize, manualLineBreaks: fit.manualLineBreaks } };
+      }),
+    });
+    setReflowNotice(null);
   }
 
   function handleImageOffsetChange(titleId: string, offsetX: number, offsetY: number) {
@@ -350,6 +424,8 @@ export function EditorPage() {
   const allSummaries: CalendarSummary[] = summaries.some((s) => s.id === calendar.id)
     ? summaries
     : [...summaries, { id: calendar.id, season: calendar.season, customSeasonLabel: calendar.customSeasonLabel, customName: calendar.customName, year: calendar.year, updatedAt: calendar.updatedAt, createdAt: calendar.createdAt }];
+  // Cards flagged by the last add/remove that still exist (a later removal may have taken some out).
+  const reflowNoticeCustomized = reflowNotice ? reflowNotice.customizedIds.filter((tid) => calendar.titles.some((t) => t.id === tid)) : [];
   const exportLabel = calendar.season === "Custom" ? calendar.customSeasonLabel || "Custom" : calendar.season;
 
   return (
@@ -395,12 +471,22 @@ export function EditorPage() {
               selected={selectedTitleId === title.id}
               onChange={(next) => updateCalendar({ titles: calendar.titles.map((t) => (t.id === next.id ? next : t)) })}
               onSeriesChange={(seriesId) => handleTitleSeriesChange(title.id, seriesId)}
+              onRemove={calendar.titles.length > 1 ? () => handleRemoveTitle(title.id) : undefined}
               onOpenDetails={() => {
                 setSelectedTitleId(title.id);
                 setXrayOn(false);
               }}
             />
           ))}
+          <button
+            type="button"
+            className="series-add"
+            onClick={() => setAddFilmOpen(true)}
+            disabled={calendar.titles.length >= MAX_TITLES}
+            title={calendar.titles.length >= MAX_TITLES ? `A calendar holds at most ${MAX_TITLES} films` : "Add another film to the calendar"}
+          >
+            <Icon name="add_movie_card" size={14} /> Add film
+          </button>
           {calendar.series.length > 0 && (
             <div className="left-label" style={{ marginTop: "1rem" }}>
               Series
@@ -460,6 +546,27 @@ export function EditorPage() {
           <StyleMenu calendar={calendar} onChange={updateCalendar} onClose={() => setStyleMenuOpen(false)} onOpenDefaultSettings={() => setDefaultSettingsOpen(true)} />
         )}
       </div>
+
+      {addFilmOpen && <AddFilmModal calendar={calendar} onClose={() => setAddFilmOpen(false)} onAdd={handleAddFilm} />}
+
+      {reflowNotice && (
+        <div className="reflow-toast" role="status">
+          <div className="reflow-text">
+            <strong>{reflowNotice.message}</strong> The layout re-flowed to fit; your other edits are untouched.
+            {reflowNotice.refitCount > 0 && ` ${reflowNotice.refitCount} resized ${reflowNotice.refitCount === 1 ? "card" : "cards"} had ${reflowNotice.refitCount === 1 ? "its" : "their"} title text re-fit automatically.`}
+            {reflowNoticeCustomized.length > 0 &&
+              ` ${reflowNoticeCustomized.length} resized ${reflowNoticeCustomized.length === 1 ? "card has" : "cards have"} custom title text, so ${reflowNoticeCustomized.length === 1 ? "it was" : "they were"} left as you set ${reflowNoticeCustomized.length === 1 ? "it" : "them"}.`}
+          </div>
+          {reflowNoticeCustomized.length > 0 && (
+            <button type="button" className="btn-ghost" onClick={() => handleRefitCustomized(reflowNoticeCustomized)}>
+              Re-fit {reflowNoticeCustomized.length === 1 ? "it" : "them"}
+            </button>
+          )}
+          <button type="button" className="icon-btn" onClick={() => setReflowNotice(null)} title="Dismiss">
+            <Icon name="close_window" size={12} />
+          </button>
+        </div>
+      )}
 
       {defaultSettingsOpen && (
         <DefaultSettingsModal calendar={calendar} onClose={() => setDefaultSettingsOpen(false)} onApplyToCalendar={(theme) => updateCalendar({ theme })} />

@@ -7,7 +7,6 @@ import { TitleRow } from "../components/TitleRow";
 import { Icon } from "../components/Icon";
 import { api } from "../lib/api";
 import { duplicateCalendarById, renameCalendarById } from "../lib/calendarActions";
-import { DEFAULT_DATE_STYLE, DEFAULT_RATING_STYLE, DEFAULT_RUNTIME_STYLE } from "../lib/calendarGeometry";
 import { nextId, type DraftSeries, type DraftTitle } from "../lib/draftTypes";
 import { MAX_TITLES, MIN_TITLES, validateTitleCount } from "../lib/layoutEngine";
 import { computeSmartStartDefaults } from "../lib/smartDefaults";
@@ -15,6 +14,7 @@ import { getDefaultTheme } from "../lib/userDefaults";
 import type { Calendar, CalendarSummary, Season } from "../types/calendar";
 import "./StartPage.css";
 import { seedSeriesTextEffects } from "../lib/seriesTextEffects";
+import { makeCalendarTitle } from "../lib/titleDefaults";
 
 const SEASONS: Season[] = ["Spring", "Summer", "Fall", "Winter", "Custom"];
 
@@ -236,29 +236,9 @@ export function StartPage() {
       const defaultTheme = getDefaultTheme(season);
       const seriesIds = new Set(series.filter((s) => s.name.trim()).map((s) => s.id));
 
-      const fullTitles = usable.map((t) => ({
-        id: t.id,
-        tmdbId: t.tmdbId,
-        name: t.name.trim(),
-        date: t.date,
-        mpaRating: "NR" as const,
-        ratingVisible: false,
-        imageVisible: true,
-        titleVisible: true,
-        dateVisible: true,
-        runtimeVisible: true,
-        // fontSize 0 is the "not yet auto-fit" sentinel — the editor computes a real size once it
-        // knows this title's actual box width.
-        titleTextStyle: { fontSize: 0, kerning: 0, lineSpacing: 1.08, justify: "left" as const, dropShadowOpacity: 0.6, offsetX: 0, offsetY: 0 },
-        runtimeStyle: { ...DEFAULT_RUNTIME_STYLE },
-        ratingStyle: { ...DEFAULT_RATING_STYLE },
-        dateStyle: { ...DEFAULT_DATE_STYLE },
-        dateOffsetX: 0,
-        dateOffsetY: 0,
-        specialElements: [],
-        customElements: [],
-        seriesId: t.seriesId && seriesIds.has(t.seriesId) ? t.seriesId : undefined,
-      }));
+      const fullTitles = usable.map((t) =>
+        makeCalendarTitle({ id: t.id, tmdbId: t.tmdbId, name: t.name.trim(), date: t.date, seriesId: t.seriesId && seriesIds.has(t.seriesId) ? t.seriesId : undefined })
+      );
 
       const fullSeries = series
         .filter((s) => s.name.trim())

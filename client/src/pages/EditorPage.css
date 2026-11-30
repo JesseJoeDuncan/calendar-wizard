@@ -44,3 +44,39 @@
   text-align: center;
   padding: 2rem;
 }
+
+/* Notice after adding/removing a film: what changed, and how resized cards were treated. */
+.reflow-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  max-width: min(640px, calc(100vw - 2rem));
+  padding: 0.6rem 0.8rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow), 0 6px 18px rgba(0, 0, 0, 0.3);
+}
+
+.reflow-toast .reflow-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.reflow-toast button {
+  flex: none;
+}
+
+.series-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
