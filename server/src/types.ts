@@ -167,6 +167,7 @@ export interface SeriesBandStyle {
   offsetX: number;
   offsetY: number;
   wordSizes?: number[];
+  uppercase?: boolean;
 }
 
 export interface Series {

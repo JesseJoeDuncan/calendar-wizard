@@ -57,6 +57,10 @@ export function SeriesMiniCard({ series, calendar, onChange }: Props) {
             <FontSelect value={series.bandStyle.fontFamily} onChange={(v) => updateStyle({ fontFamily: v })} />
           </label>
           <label className="sm-field">
+            <span>All caps</span>
+            <input type="checkbox" checked={series.bandStyle.uppercase !== false} onChange={(e) => updateStyle({ uppercase: e.target.checked })} />
+          </label>
+          <label className="sm-field">
             <span className="setting-row-label-icon" title="Base size"><Icon name="text_size" size={13} /> <span className="setting-row-label-subtle">Base size</span></span>
             <div className="sm-num-row">
               <input type="range" min={6} max={40} step={0.1} value={series.bandStyle.fontSize} onChange={(e) => updateStyle({ fontSize: Number(e.target.value) })} />

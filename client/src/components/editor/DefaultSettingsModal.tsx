@@ -587,6 +587,10 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
                   <span className="setting-row-label-icon" title="Font"><Icon name="font" size={13} /> <span className="setting-row-label-subtle">Font</span></span>
                   <FontSelect value={theme.cardText.seriesTag.fontFamily} onChange={(v) => updateCardText("seriesTag", { fontFamily: v })} />
                 </label>
+                <label className="drawer-field dsm-checkbox-field">
+                  <span>All caps</span>
+                  <input type="checkbox" checked={theme.cardText.seriesTag.uppercase !== false} onChange={(e) => updateCardText("seriesTag", { uppercase: e.target.checked })} />
+                </label>
                 <SettingRow
                   label="Text size"
                   icon="text_size"

@@ -51,7 +51,7 @@ export function SeriesBandNode({ geometry, series, radii, shadow }: Props) {
           opacity={style.opacity}
           dropShadowOpacity={0}
           verticalAlign="middle"
-          uppercase
+          uppercase={style.uppercase !== false}
           offsetX={style.offsetX}
           offsetY={style.offsetY}
           listening={false}

@@ -38,10 +38,10 @@ export function RibbonElementNode({ ribbon, boxX, boxY, boxW }: Props) {
 
   const placement = computeRibbonPlacement(boxX, boxY, boxW, ribbon.size, ribbon.scale, ribbon.offsetX, ribbon.offsetY);
   const fontSize = ribbonFontSizeFromFillPct(placement.stripWidth, ribbon.textFillPct);
-  const upperText = ribbon.text.toUpperCase();
+  const displayText = ribbon.text; // case is kept exactly as typed
   // Matches Konva's own _getTextWidth formula (measureText + letterSpacing*length) so the manual
   // centering below stays accurate at any kerning value.
-  const textWidth = fontSize ? measureTextWidth(upperText, fontSize, ribbon.textFontFamily, "bold") + ribbon.textKerning * upperText.length : 0;
+  const textWidth = fontSize ? measureTextWidth(displayText, fontSize, ribbon.textFontFamily, "bold") + ribbon.textKerning * displayText.length : 0;
 
   return (
     <>
@@ -50,7 +50,7 @@ export function RibbonElementNode({ ribbon, boxX, boxY, boxW }: Props) {
         <Text
           x={placement.textCenterX + ribbon.textOffset * RIBBON_TEXT_PERP_X}
           y={placement.textCenterY + ribbon.textOffset * RIBBON_TEXT_PERP_Y}
-          text={upperText}
+          text={displayText}
           fontFamily={ribbon.textFontFamily}
           fontStyle="bold"
           fontSize={fontSize}

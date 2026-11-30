@@ -99,7 +99,7 @@ export function ribbonFontSizeFromFillPct(stripWidth: number, fillPct: number): 
 export function computeAutoRibbonTextFillPct(text: string, geom: RibbonTextGeometry, fontFamily: string): number {
   if (!text) return 100;
   const maxLength = geom.textMaxLength * LENGTH_FILL_RATIO;
-  const measured = measureTextWidth(text.toUpperCase(), REF_SIZE, fontFamily, "bold") || 1;
+  const measured = measureTextWidth(text, REF_SIZE, fontFamily, "bold") || 1;
   const fontSizeByLength = (maxLength / measured) * REF_SIZE;
   return Math.min(100, Math.max(1, (fontSizeByLength / geom.stripWidth) * 100));
 }

@@ -272,6 +272,7 @@ export function StartPage() {
             textColor: defaultTheme.cardText.seriesTag.textColor,
             opacity: defaultTheme.cardText.seriesTag.opacity,
             kerning: defaultTheme.cardText.seriesTag.kerning,
+            uppercase: defaultTheme.cardText.seriesTag.uppercase,
             lineSpacing: 1.08,
             justify: "center" as const,
             offsetX: 0,

@@ -326,6 +326,7 @@ export function EditorPage() {
             textColor: seriesTagDefaults.textColor,
             opacity: seriesTagDefaults.opacity,
             kerning: seriesTagDefaults.kerning,
+            uppercase: seriesTagDefaults.uppercase,
             lineSpacing: 1.08,
             justify: "center",
             offsetX: 0,

@@ -199,6 +199,8 @@ export interface SeriesBandStyle {
   offsetY: number;
   /** Per-word font-size overrides, parallel to the series name split on whitespace. */
   wordSizes?: number[];
+  /** Render the series name in capitals. Undefined means true (the original look). */
+  uppercase?: boolean;
 }
 
 export interface Series {
@@ -414,6 +416,8 @@ export interface SeriesTagDefaults {
   tagColor: string;
   opacity: number;
   kerning: number;
+  /** Seeds a new series' bandStyle.uppercase (default true). */
+  uppercase?: boolean;
 }
 
 export interface CardTextDefaults {

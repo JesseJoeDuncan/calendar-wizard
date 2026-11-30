@@ -69,16 +69,21 @@ export function RichWordText({
   listening = true,
 }: RichWordTextProps) {
   const placed = useMemo<PlacedWord[]>(() => {
-    const rawWords = text.split(/\s+/).filter(Boolean);
-    if (rawWords.length === 0) return [];
+    // Words plus the whitespace run that follows each one. Extra spaces are kept as extra gap width
+    // (a run of N spaces is N space-widths) instead of being collapsed to one; a trailing run after
+    // the last word and any leading run are ignored, as before.
+    const tokens = [...text.matchAll(/(\S+)(\s*)/g)];
+    if (tokens.length === 0) return [];
+    const rawWords = tokens.map((m) => m[1]);
+    const gapCounts = tokens.map((m, i) => (i < tokens.length - 1 ? Math.max(1, m[2].length) : 1));
     const display = uppercase ? rawWords.map((w) => w.toUpperCase()) : rawWords;
     const sizes = display.map((_, i) => wordSizes?.[i] ?? baseFontSize);
-    const spaceWidths = sizes.map((size) => measureTextWidth(" ", size, fontFamily, fontStyle) + kerning);
+    const gapWidths = sizes.map((size, i) => gapCounts[i] * (measureTextWidth(" ", size, fontFamily, fontStyle) + kerning));
     const wordWidths = display.map((w, i) => measureTextWidth(w, sizes[i], fontFamily, fontStyle) + kerning * Math.max(0, w.length - 1));
 
     // Greedy line wrap
     interface Line {
-      words: { text: string; width: number; size: number }[];
+      words: { text: string; width: number; size: number; gapAfter: number }[];
       width: number;
       maxSize: number;
     }
@@ -86,14 +91,14 @@ export function RichWordText({
     let current: Line = { words: [], width: 0, maxSize: 0 };
     for (let i = 0; i < display.length; i++) {
       const w = wordWidths[i];
-      const addWidth = current.words.length === 0 ? w : current.width + spaceWidths[i - 1] + w;
-      if (current.words.length > 0 && addWidth > width) {
+      const prev = current.words[current.words.length - 1];
+      if (prev && current.width + prev.gapAfter + w > width) {
         lines.push(current);
         current = { words: [], width: 0, maxSize: 0 };
       }
-      const newWidth = current.words.length === 0 ? w : current.width + spaceWidths[i] + w;
-      current.words.push({ text: display[i], width: w, size: sizes[i] });
-      current.width = newWidth;
+      const last = current.words[current.words.length - 1];
+      current.width = last ? current.width + last.gapAfter + w : w;
+      current.words.push({ text: display[i], width: w, size: sizes[i], gapAfter: gapWidths[i] });
       current.maxSize = Math.max(current.maxSize, sizes[i]);
       if (manualLineBreaks?.includes(i)) {
         lines.push(current);
@@ -123,7 +128,7 @@ export function RichWordText({
       let cursorX = lineX;
       line.words.forEach((w, wi) => {
         result.push({ key: `${li}-${wi}`, text: w.text, x: cursorX, y: cursorY, fontSize: w.size });
-        cursorX += w.width + measureTextWidth(" ", w.size, fontFamily, fontStyle) + kerning;
+        cursorX += w.width + w.gapAfter;
       });
       cursorY += lineHeights[li];
     });
