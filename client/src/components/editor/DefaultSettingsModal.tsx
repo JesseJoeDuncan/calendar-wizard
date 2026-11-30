@@ -15,8 +15,8 @@ import type { BackgroundTextureStyle, Calendar, CalendarTheme, CardTextDefaults,
 import { HeaderFooterDrawer } from "./HeaderFooterDrawer";
 import { PaletteEditor } from "./PaletteEditor";
 import "./DefaultSettingsModal.css";
+import { FontSelect } from "../FontSelect";
 
-const FONT_OPTIONS = ["Futura Wizard", "Futura Wizard Condensed", "Market Deco"];
 const RATINGS: MpaRating[] = ["G", "PG", "PG-13", "R", "NC-17", "NR"];
 
 type CategoryId = "layout" | "palettes" | "headerFooter" | "texture" | "cardDate" | "cardTitle" | "cardRuntime" | "cardRating" | "cardCorners" | "cardShadow" | "cardSeriesTag";
@@ -304,13 +304,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
                 />
                 <label className="drawer-field">
                   <span className="setting-row-label-icon" title="Font"><Icon name="font" size={13} /> <span className="setting-row-label-subtle">Font</span></span>
-                  <select value={theme.cardText.date.fontFamily} onChange={(e) => updateCardText("date", { fontFamily: e.target.value })}>
-                    {FONT_OPTIONS.map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
+                  <FontSelect value={theme.cardText.date.fontFamily} onChange={(v) => updateCardText("date", { fontFamily: v })} />
                 </label>
                 <PaletteColorInput label="Color" value={theme.cardText.date.color} defaultValue={factory.cardText.date.color} palette={theme.palette} onChange={(hex) => updateCardText("date", { color: hex })} />
                 <SettingRow label="Margin from left" icon="horizontal_distance" value={theme.cardText.date.marginX} defaultValue={factory.cardText.date.marginX} min={0} max={40} unit="px" onChange={(v) => updateCardText("date", { marginX: v })} />
@@ -348,13 +342,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
                 <h3>Title Text</h3>
                 <label className="drawer-field">
                   <span className="setting-row-label-icon" title="Font"><Icon name="font" size={13} /> <span className="setting-row-label-subtle">Font</span></span>
-                  <select value={theme.cardText.title.fontFamily} onChange={(e) => updateCardText("title", { fontFamily: e.target.value })}>
-                    {FONT_OPTIONS.map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
+                  <FontSelect value={theme.cardText.title.fontFamily} onChange={(v) => updateCardText("title", { fontFamily: v })} />
                 </label>
                 <PaletteColorInput label="Color" value={theme.cardText.title.color} defaultValue={factory.cardText.title.color} palette={theme.palette} onChange={(hex) => updateCardText("title", { color: hex })} />
                 <SettingRow
@@ -400,13 +388,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
                 <h3>Runtime</h3>
                 <label className="drawer-field">
                   <span className="setting-row-label-icon" title="Font"><Icon name="font" size={13} /> <span className="setting-row-label-subtle">Font</span></span>
-                  <select value={theme.cardText.runtime.fontFamily} onChange={(e) => updateCardText("runtime", { fontFamily: e.target.value })}>
-                    {FONT_OPTIONS.map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
+                  <FontSelect value={theme.cardText.runtime.fontFamily} onChange={(v) => updateCardText("runtime", { fontFamily: v })} />
                 </label>
                 <PaletteColorInput label="Color" value={theme.cardText.runtime.color} defaultValue={factory.cardText.runtime.color} palette={theme.palette} onChange={(hex) => updateCardText("runtime", { color: hex })} />
                 <SettingRow label="Size" icon="text_size" value={theme.cardText.runtime.baseSize} defaultValue={factory.cardText.runtime.baseSize} min={4} max={24} step={0.1} onChange={(v) => updateCardText("runtime", { baseSize: v })} />
@@ -603,13 +585,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
                 <h3>Series Tags</h3>
                 <label className="drawer-field">
                   <span className="setting-row-label-icon" title="Font"><Icon name="font" size={13} /> <span className="setting-row-label-subtle">Font</span></span>
-                  <select value={theme.cardText.seriesTag.fontFamily} onChange={(e) => updateCardText("seriesTag", { fontFamily: e.target.value })}>
-                    {FONT_OPTIONS.map((f) => (
-                      <option key={f} value={f}>
-                        {f}
-                      </option>
-                    ))}
-                  </select>
+                  <FontSelect value={theme.cardText.seriesTag.fontFamily} onChange={(v) => updateCardText("seriesTag", { fontFamily: v })} />
                 </label>
                 <SettingRow
                   label="Text size"

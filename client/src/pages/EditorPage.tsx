@@ -15,6 +15,7 @@ import { TopBar } from "../components/editor/TopBar";
 import { api } from "../lib/api";
 import { computeAutoFitTitleText } from "../lib/autoFitText";
 import { calendarLabel } from "../lib/calendarLabel";
+import { ensureFontLoaded } from "../lib/fontLoader";
 import { duplicateCalendarById, renameCalendarById } from "../lib/calendarActions";
 import { DEFAULT_DATE_STYLE, DEFAULT_RATING_STYLE, DEFAULT_RUNTIME_STYLE, computeGeometry } from "../lib/calendarGeometry";
 import { deepMergeDefaults } from "../lib/deepMerge";
@@ -128,18 +129,21 @@ export function EditorPage() {
     for (const row of geometry.rows) for (const box of row.boxes) widthByTitleId.set(box.titleId, box.w);
     const needsFit = calendar.titles.filter((t) => t.name && !t.titleTextStyle.fontSize && widthByTitleId.has(t.id));
     if (needsFit.length === 0) return;
-    setCalendar((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        titles: prev.titles.map((t) => {
-          const w = widthByTitleId.get(t.id);
-          if (!t.name || t.titleTextStyle.fontSize || !w) return t;
-          const fit = computeAutoFitTitleText(t.name, w, t.titleTextStyle.wrapCharThreshold ?? prev.theme.cardText.title.wrapCharThreshold, "Futura Wizard Condensed");
-          return { ...t, titleTextStyle: { ...t.titleTextStyle, fontSize: fit.fontSize, manualLineBreaks: fit.manualLineBreaks } };
-        }),
-      };
-    });
+    // Measure with the real title font — wait for it if it's a lazily-loaded Google font.
+    ensureFontLoaded(calendar.theme.cardText.title.fontFamily).then(() =>
+      setCalendar((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          titles: prev.titles.map((t) => {
+            const w = widthByTitleId.get(t.id);
+            if (!t.name || t.titleTextStyle.fontSize || !w) return t;
+            const fit = computeAutoFitTitleText(t.name, w, t.titleTextStyle.wrapCharThreshold ?? prev.theme.cardText.title.wrapCharThreshold, prev.theme.cardText.title.fontFamily);
+            return { ...t, titleTextStyle: { ...t.titleTextStyle, fontSize: fit.fontSize, manualLineBreaks: fit.manualLineBreaks } };
+          }),
+        };
+      })
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [calendar?.id, geometry]);
 

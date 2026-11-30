@@ -4,8 +4,8 @@ import { SettingRow } from "./SettingRow";
 import { computeAutoRibbonTextFillPct, computeRibbonTextGeometry, DEFAULT_RIBBON_STRIP_WIDTH_RATIO, RIBBON_ASSETS } from "../lib/ribbonGeometry";
 import type { RibbonElement, RibbonSize } from "../types/calendar";
 import "./CustomElementEditor.css";
+import { FontSelect } from "./FontSelect";
 
-const FONT_OPTIONS = ["Futura Wizard", "Futura Wizard Condensed", "Market Deco"];
 const SIZES: { id: RibbonSize; label: string }[] = [
   { id: "short", label: "Short" },
   { id: "long", label: "Long" },
@@ -66,13 +66,7 @@ export function RibbonEditor({ ribbon, boxWidth, onChange, onRemove }: Props) {
         <span title="Font">
           <Icon name="font" size={13} />
         </span>
-        <select value={ribbon.textFontFamily} onChange={(e) => applyWithAutoFit({ textFontFamily: e.target.value })}>
-          {FONT_OPTIONS.map((f) => (
-            <option key={f} value={f}>
-              {f}
-            </option>
-          ))}
-        </select>
+        <FontSelect value={ribbon.textFontFamily} onChange={(v) => applyWithAutoFit({ textFontFamily: v })} />
       </label>
       <SettingRow label="Kerning" icon="kerning" value={ribbon.textKerning} defaultValue={0} min={-4} max={12} step={0.1} onChange={(v) => onChange({ textKerning: v })} />
       <SettingRow

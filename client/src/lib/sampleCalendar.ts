@@ -86,7 +86,7 @@ export function buildSampleCalendar(theme: CalendarTheme, season: Season = "Summ
   const fittedTitles = titles.map((t) => {
     const w = widthByTitleId.get(t.id);
     if (!w) return t;
-    const fit = computeAutoFitTitleText(t.name, w, theme.cardText.title.wrapCharThreshold, "Futura Wizard Condensed");
+    const fit = computeAutoFitTitleText(t.name, w, theme.cardText.title.wrapCharThreshold, theme.cardText.title.fontFamily);
     return { ...t, titleTextStyle: { ...t.titleTextStyle, fontSize: fit.fontSize, manualLineBreaks: fit.manualLineBreaks } };
   });
 

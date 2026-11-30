@@ -1,0 +1,135 @@
+.fs-trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  border: 2px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.3rem 0.5rem;
+  font-size: 1rem;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fs-trigger:focus-visible,
+.fs-trigger.open {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.fs-trigger-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fs-caret {
+  flex: none;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Portaled to <body> so it escapes the details panel's / modal's overflow clipping. */
+.fs-popover {
+  position: fixed;
+  z-index: 100000;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow), 0 6px 18px rgba(0, 0, 0, 0.3);
+  font-family: Tahoma, "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+}
+
+.fs-search {
+  flex: none;
+  margin: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  border-radius: var(--radius-sm);
+}
+
+.fs-search:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.fs-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-top: 2px solid var(--bevel-dark);
+}
+
+.fs-group-label {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+}
+
+.fs-group-label span {
+  opacity: 0.7;
+  font-weight: 400;
+}
+
+.fs-option {
+  display: block;
+  width: 100%;
+  height: 2.4rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 1.15rem;
+  line-height: 2.4rem;
+  white-space: nowrap;
+  /* Clip long names horizontally only — tall display faces (Nosifer, Creepster…) must be free to
+     overflow the row vertically instead of getting their tops sliced off. */
+  overflow-x: clip;
+  overflow-y: visible;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  /* Not-yet-loaded names show in the UI font, dimmed, so the swap to the real typeface is clearly a "reveal". */
+  font-family: Tahoma, "Segoe UI", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+}
+
+.fs-option.active {
+  background: var(--accent-soft);
+}
+
+.fs-option.selected {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.fs-empty {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}

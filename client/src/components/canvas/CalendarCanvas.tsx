@@ -1,8 +1,9 @@
 import Konva from "konva";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Layer, Stage } from "react-konva";
 import { CANVAS_H, CANVAS_W, type CalendarGeometry } from "../../lib/calendarGeometry";
 import type { CalendarLayout } from "../../lib/layoutEngine";
+import { collectCalendarFonts, useEnsureFonts } from "../../lib/fontLoader";
 import { useFontsLoaded } from "../../lib/useFontsLoaded";
 import type { Calendar } from "../../types/calendar";
 import { Icon } from "../Icon";
@@ -31,7 +32,12 @@ export function CalendarCanvas({ calendar, layout, geometry, selectedTitleId, on
   const containerRef = useRef<HTMLDivElement>(null);
   const internalStageRef = useRef<Konva.Stage>(null);
   const actualStageRef = stageRef ?? internalStageRef;
-  const fontsLoaded = useFontsLoaded();
+  const builtinFontsLoaded = useFontsLoaded();
+  // Google fonts load on demand: wait for the ones this calendar already uses before the first draw, and
+  // rebuild the scene (Layer key) whenever a newly picked font finishes loading so text re-measures.
+  const usedFonts = useMemo(() => collectCalendarFonts(calendar), [calendar]);
+  const { epoch: fontEpoch, ready: usedFontsReady } = useEnsureFonts(usedFonts);
+  const fontsLoaded = builtinFontsLoaded && usedFontsReady;
 
   const [containerSize, setContainerSize] = useState({ w: 700, h: 860 });
   const [mode, setMode] = useState<CanvasMode>("select");
@@ -149,7 +155,7 @@ export function CalendarCanvas({ calendar, layout, geometry, selectedTitleId, on
           onClick={handleStageClick}
           onTap={handleStageClick}
         >
-          <Layer>
+          <Layer key={fontEpoch}>
             <CalendarScene
               calendar={calendar}
               layout={layout}

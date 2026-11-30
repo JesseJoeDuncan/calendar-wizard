@@ -13,6 +13,7 @@ import { nextId } from "../../lib/draftTypes";
 import { proxiedImageUrl } from "../../lib/imageProxy";
 import { makeAnniversaryBadgeElement, makeCutoutElement, makeRibbonElement } from "../../lib/specialElementDefaults";
 import type { Calendar, CustomElementKind, ImageCandidate, MpaRating, SpecialElement, Title } from "../../types/calendar";
+import { useFontEpoch } from "../../lib/fontLoader";
 import { CollapsibleSection } from "./CollapsibleSection";
 import "./DetailsPanel.css";
 
@@ -30,6 +31,7 @@ interface Props {
 }
 
 export function DetailsPanel({ calendar, title, boxWidth, boxHeight, onChange, onBack, xrayOn, onToggleXray }: Props) {
+  useFontEpoch(); // re-measure the auto-fit suggestion once a freshly picked font finishes loading
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [addSpecialMenuOpen, setAddSpecialMenuOpen] = useState(false);
   const [cutoutModalOpen, setCutoutModalOpen] = useState(false);
@@ -110,7 +112,7 @@ export function DetailsPanel({ calendar, title, boxWidth, boxHeight, onChange, o
   function refitTitleText() {
     if (!boxWidth) return;
     const threshold = title.titleTextStyle.wrapCharThreshold ?? calendar.theme.cardText.title.wrapCharThreshold;
-    const fit = computeAutoFitTitleText(title.name, boxWidth, threshold, "Futura Wizard Condensed");
+    const fit = computeAutoFitTitleText(title.name, boxWidth, threshold, calendar.theme.cardText.title.fontFamily);
     onChange({ ...title, titleTextStyle: { ...title.titleTextStyle, fontSize: fit.fontSize, manualLineBreaks: fit.manualLineBreaks } });
   }
 
@@ -139,7 +141,7 @@ export function DetailsPanel({ calendar, title, boxWidth, boxHeight, onChange, o
   const words = title.name.split(/\s+/).filter(Boolean);
   const style = title.titleTextStyle;
   const wrapThreshold = style.wrapCharThreshold ?? calendar.theme.cardText.title.wrapCharThreshold;
-  const defaultFit = boxWidth ? computeAutoFitTitleText(title.name, boxWidth, wrapThreshold, "Futura Wizard Condensed") : null;
+  const defaultFit = boxWidth ? computeAutoFitTitleText(title.name, boxWidth, wrapThreshold, calendar.theme.cardText.title.fontFamily) : null;
 
   return (
     <div className="details-left">

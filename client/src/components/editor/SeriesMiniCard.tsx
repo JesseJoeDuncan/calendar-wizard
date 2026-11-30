@@ -3,8 +3,8 @@ import type { Calendar, FillStyle, Series } from "../../types/calendar";
 import { FillStyleEditor } from "../FillStyleEditor";
 import { Icon } from "../Icon";
 import "./SeriesMiniCard.css";
+import { FontSelect } from "../FontSelect";
 
-const FONT_OPTIONS = ["Futura Wizard", "Futura Wizard Condensed", "Market Deco"];
 
 interface Props {
   series: Series;
@@ -54,13 +54,7 @@ export function SeriesMiniCard({ series, calendar, onChange }: Props) {
           </label>
           <label className="sm-field">
             <span className="setting-row-label-icon" title="Font"><Icon name="font" size={13} /> <span className="setting-row-label-subtle">Font</span></span>
-            <select value={series.bandStyle.fontFamily} onChange={(e) => updateStyle({ fontFamily: e.target.value })}>
-              {FONT_OPTIONS.map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
-              ))}
-            </select>
+            <FontSelect value={series.bandStyle.fontFamily} onChange={(v) => updateStyle({ fontFamily: v })} />
           </label>
           <label className="sm-field">
             <span className="setting-row-label-icon" title="Base size"><Icon name="text_size" size={13} /> <span className="setting-row-label-subtle">Base size</span></span>

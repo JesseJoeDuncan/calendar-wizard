@@ -5,8 +5,9 @@ import { SettingRow } from "./SettingRow";
 import { api } from "../lib/api";
 import type { CustomElementStyle } from "../types/calendar";
 import "./CustomElementEditor.css";
+import { FontSelect } from "./FontSelect";
+import { BUILTIN_FONTS } from "../lib/fontLoader";
 
-const FONT_OPTIONS = ["Futura Wizard", "Futura Wizard Condensed", "Market Deco"];
 
 interface Props {
   element: CustomElementStyle;
@@ -46,13 +47,7 @@ export function CustomElementEditor({ element, onChange, onRemove, offsetRange, 
           />
           <label className="drawer-field ce-font-field">
             <span title="Font"><Icon name="font" size={13} /></span>
-            <select value={element.fontFamily ?? FONT_OPTIONS[0]} onChange={(e) => onChange({ fontFamily: e.target.value })}>
-              {FONT_OPTIONS.map((f) => (
-                <option key={f} value={f}>
-                  {f}
-                </option>
-              ))}
-            </select>
+            <FontSelect value={element.fontFamily ?? BUILTIN_FONTS[0]} onChange={(v) => onChange({ fontFamily: v })} />
           </label>
           <HexColorInput value={element.color ?? "#000000"} onChange={(hex) => onChange({ color: hex })} />
           <SettingRow label="Text size" icon="text_size" value={element.fontSize ?? 16} defaultValue={16} min={4} max={120} step={0.5} onChange={(v) => onChange({ fontSize: v })} />
