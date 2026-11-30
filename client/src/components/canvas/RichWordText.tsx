@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import { Text } from "react-konva";
 import { measureTextWidth } from "../../lib/textMeasure";
 
@@ -21,13 +21,26 @@ export interface RichWordTextProps {
   dropShadowColor?: string;
   dropShadowBlur?: number;
   dropShadowOpacity?: number;
+  /** Shadow position in px (right / down). */
+  dropShadowOffsetX?: number;
+  dropShadowOffsetY?: number;
   verticalAlign?: "top" | "middle" | "bottom";
   uppercase?: boolean;
   offsetX?: number;
   offsetY?: number;
   lineHeightMultiplier?: number;
   listening?: boolean;
+  /** Outline around the glyphs; `outlineWidth` is the visible outer thickness in px (0 = none). */
+  outlineColor?: string;
+  outlineWidth?: number;
+  /** Neon glow halo behind the glyphs; `glowSize` is its radius in px (0 = off), `glowOpacity` its intensity. */
+  glowColor?: string;
+  glowSize?: number;
+  glowOpacity?: number;
 }
+
+/** Stacked blurs (relative to glowSize) that build the hot-core-to-soft-halo falloff of a neon tube. */
+const GLOW_PASSES = [2, 1, 0.45];
 
 interface PlacedWord {
   key: string;
@@ -61,12 +74,19 @@ export function RichWordText({
   dropShadowColor = "black",
   dropShadowBlur = 5,
   dropShadowOpacity = 0.7,
+  dropShadowOffsetX = 0,
+  dropShadowOffsetY = 0,
   verticalAlign = "bottom",
   uppercase = false,
   offsetX = 0,
   offsetY = 0,
   lineHeightMultiplier = 1.08,
   listening = true,
+  outlineColor = "#000000",
+  outlineWidth = 0,
+  glowColor = "#00e5ff",
+  glowSize = 0,
+  glowOpacity = 1,
 }: RichWordTextProps) {
   const placed = useMemo<PlacedWord[]>(() => {
     // Words plus the whitespace run that follows each one. Extra spaces are kept as extra gap width
@@ -136,25 +156,58 @@ export function RichWordText({
     return result;
   }, [text, JSON.stringify(wordSizes), JSON.stringify(manualLineBreaks), baseFontSize, fontFamily, fontStyle, kerning, justify, uppercase, width, height, x, y, offsetX, offsetY, lineHeightMultiplier]);
 
+  const glowOn = glowSize > 0 && glowOpacity > 0;
+  const outlineOn = outlineWidth > 0;
+
   return (
     <>
       {placed.map((w) => (
-        <Text
-          key={w.key}
-          x={w.x}
-          y={w.y}
-          text={w.text}
-          fontFamily={fontFamily}
-          fontStyle={fontStyle}
-          fontSize={w.fontSize}
-          letterSpacing={kerning}
-          fill={color}
-          opacity={opacity}
-          listening={listening}
-          shadowColor={dropShadowColor}
-          shadowBlur={dropShadowBlur}
-          shadowOpacity={dropShadowOpacity}
-        />
+        <Fragment key={w.key}>
+          {glowOn &&
+            GLOW_PASSES.map((mult) => (
+              <Text
+                key={mult}
+                x={w.x}
+                y={w.y}
+                text={w.text}
+                fontFamily={fontFamily}
+                fontStyle={fontStyle}
+                fontSize={w.fontSize}
+                letterSpacing={kerning}
+                fill={glowColor}
+                // Node opacity scales the glyph AND its shadow together, so glowOpacity fades the whole
+                // halo linearly (0 = gone, 1 = full) however many passes are stacked.
+                opacity={opacity * Math.min(1, Math.max(0, glowOpacity))}
+                listening={false}
+                shadowColor={glowColor}
+                shadowBlur={glowSize * mult}
+                shadowOpacity={1}
+              />
+            ))}
+          <Text
+            x={w.x}
+            y={w.y}
+            text={w.text}
+            fontFamily={fontFamily}
+            fontStyle={fontStyle}
+            fontSize={w.fontSize}
+            letterSpacing={kerning}
+            fill={color}
+            // A stroke is centered on the glyph edge, so double the width and paint the fill back over
+            // the inner half: the visible outline then sits entirely OUTSIDE the letterforms.
+            stroke={outlineOn ? outlineColor : undefined}
+            strokeWidth={outlineOn ? outlineWidth * 2 : 0}
+            fillAfterStrokeEnabled={outlineOn}
+            lineJoin="round"
+            opacity={opacity}
+            listening={listening}
+            shadowColor={dropShadowColor}
+            shadowBlur={dropShadowBlur}
+            shadowOpacity={dropShadowOpacity}
+            shadowOffsetX={dropShadowOffsetX}
+            shadowOffsetY={dropShadowOffsetY}
+          />
+        </Fragment>
       ))}
     </>
   );

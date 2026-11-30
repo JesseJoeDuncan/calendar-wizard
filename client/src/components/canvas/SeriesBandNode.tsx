@@ -1,5 +1,6 @@
 import type { BandGeometry } from "../../lib/calendarGeometry";
 import type { CalendarSpacing, DropShadowSettings, Series } from "../../types/calendar";
+import { SERIES_TEXT_EFFECT_FALLBACKS as FX } from "../../lib/seriesTextEffects";
 import { FillRect } from "./FillRect";
 import { RichWordText } from "./RichWordText";
 
@@ -49,7 +50,16 @@ export function SeriesBandNode({ geometry, series, radii, shadow }: Props) {
           justify={style.justify}
           color={style.textColor}
           opacity={style.opacity}
-          dropShadowOpacity={0}
+          dropShadowColor={style.dropShadowColor ?? FX.dropShadowColor}
+          dropShadowBlur={style.dropShadowBlur ?? FX.dropShadowBlur}
+          dropShadowOpacity={style.dropShadowOpacity ?? FX.dropShadowOpacity}
+          dropShadowOffsetX={style.dropShadowOffsetX ?? FX.dropShadowOffsetX}
+          dropShadowOffsetY={style.dropShadowOffsetY ?? FX.dropShadowOffsetY}
+          outlineColor={style.outlineColor}
+          outlineWidth={style.outlineWidth}
+          glowColor={style.glowColor}
+          glowSize={style.glowSize}
+          glowOpacity={style.glowOpacity}
           verticalAlign="middle"
           uppercase={style.uppercase !== false}
           offsetX={style.offsetX}

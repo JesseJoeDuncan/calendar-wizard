@@ -1,4 +1,5 @@
 import { computeAutoFitTitleText } from "./autoFitText";
+import { seedSeriesTextEffects } from "./seriesTextEffects";
 import { computeGeometry, DEFAULT_DATE_STYLE, DEFAULT_RATING_STYLE, DEFAULT_RUNTIME_STYLE } from "./calendarGeometry";
 import { buildLayout } from "./layoutEngine";
 import type { Calendar, CalendarTheme, MpaRating, Season, Series, Title } from "../types/calendar";
@@ -69,7 +70,7 @@ export function buildSampleCalendar(theme: CalendarTheme, season: Season = "Summ
         textColor: seriesTagDefaults.textColor,
         opacity: seriesTagDefaults.opacity,
         kerning: seriesTagDefaults.kerning,
-        uppercase: seriesTagDefaults.uppercase,
+        ...seedSeriesTextEffects(seriesTagDefaults),
         lineSpacing: 1.08,
         justify: "center",
         offsetX: 0,

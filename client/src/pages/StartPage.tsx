@@ -14,6 +14,7 @@ import { computeSmartStartDefaults } from "../lib/smartDefaults";
 import { getDefaultTheme } from "../lib/userDefaults";
 import type { Calendar, CalendarSummary, Season } from "../types/calendar";
 import "./StartPage.css";
+import { seedSeriesTextEffects } from "../lib/seriesTextEffects";
 
 const SEASONS: Season[] = ["Spring", "Summer", "Fall", "Winter", "Custom"];
 
@@ -272,7 +273,7 @@ export function StartPage() {
             textColor: defaultTheme.cardText.seriesTag.textColor,
             opacity: defaultTheme.cardText.seriesTag.opacity,
             kerning: defaultTheme.cardText.seriesTag.kerning,
-            uppercase: defaultTheme.cardText.seriesTag.uppercase,
+            ...seedSeriesTextEffects(defaultTheme.cardText.seriesTag),
             lineSpacing: 1.08,
             justify: "center" as const,
             offsetX: 0,

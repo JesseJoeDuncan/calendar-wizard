@@ -4,6 +4,7 @@ import { FillStyleEditor } from "../FillStyleEditor";
 import { Icon } from "../Icon";
 import "./SeriesMiniCard.css";
 import { FontSelect } from "../FontSelect";
+import { SERIES_TEXT_EFFECT_FALLBACKS as FX } from "../../lib/seriesTextEffects";
 
 
 interface Props {
@@ -70,6 +71,46 @@ export function SeriesMiniCard({ series, calendar, onChange }: Props) {
           <label className="sm-field">
             <span className="setting-row-label-icon" title="Text opacity"><Icon name="opacity" size={13} /> <span className="setting-row-label-subtle">Text opacity</span></span>
             <input type="range" min={0} max={1} step={0.02} value={series.bandStyle.opacity} onChange={(e) => updateStyle({ opacity: Number(e.target.value) })} />
+          </label>
+          <label className="sm-field">
+            <span className="setting-row-label-icon" title="Shadow color"><Icon name="dropshadow" size={13} /> <span className="setting-row-label-subtle">Shadow color</span></span>
+            <input type="color" value={series.bandStyle.dropShadowColor ?? "#000000"} onChange={(e) => updateStyle({ dropShadowColor: e.target.value })} />
+          </label>
+          <label className="sm-field">
+            <span className="setting-row-label-icon" title="Shadow opacity"><Icon name="opacity" size={13} /> <span className="setting-row-label-subtle">Shadow opacity</span></span>
+            <input type="range" min={0} max={1} step={0.05} value={series.bandStyle.dropShadowOpacity ?? 0} onChange={(e) => updateStyle({ dropShadowOpacity: Number(e.target.value) })} />
+          </label>
+          <label className="sm-field">
+            <span className="setting-row-label-icon" title="Shadow blur"><Icon name="dropshadow" size={13} /> <span className="setting-row-label-subtle">Shadow blur</span></span>
+            <input type="range" min={0} max={20} step={0.5} value={series.bandStyle.dropShadowBlur ?? FX.dropShadowBlur} onChange={(e) => updateStyle({ dropShadowBlur: Number(e.target.value) })} />
+          </label>
+          <label className="sm-field">
+            <span className="setting-row-label-icon" title="Shadow X"><Icon name="horizontal_distance" size={13} /> <span className="setting-row-label-subtle">Shadow X</span></span>
+            <input type="range" min={-10} max={10} step={0.5} value={series.bandStyle.dropShadowOffsetX ?? FX.dropShadowOffsetX} onChange={(e) => updateStyle({ dropShadowOffsetX: Number(e.target.value) })} />
+          </label>
+          <label className="sm-field">
+            <span className="setting-row-label-icon" title="Shadow Y"><Icon name="vertical_distance" size={13} /> <span className="setting-row-label-subtle">Shadow Y</span></span>
+            <input type="range" min={-10} max={10} step={0.5} value={series.bandStyle.dropShadowOffsetY ?? FX.dropShadowOffsetY} onChange={(e) => updateStyle({ dropShadowOffsetY: Number(e.target.value) })} />
+          </label>
+          <label className="sm-field">
+            <span className="setting-row-label-icon" title="Outline color"><Icon name="color_palette" size={13} /> <span className="setting-row-label-subtle">Outline color</span></span>
+            <input type="color" value={series.bandStyle.outlineColor ?? FX.outlineColor} onChange={(e) => updateStyle({ outlineColor: e.target.value })} />
+          </label>
+          <label className="sm-field">
+            <span className="setting-row-label-icon" title="Outline width"><Icon name="text_size" size={13} /> <span className="setting-row-label-subtle">Outline width</span></span>
+            <input type="range" min={0} max={6} step={0.25} value={series.bandStyle.outlineWidth ?? FX.outlineWidth} onChange={(e) => updateStyle({ outlineWidth: Number(e.target.value) })} />
+          </label>
+          <label className="sm-field">
+            <span className="setting-row-label-icon" title="Glow color"><Icon name="special_effect" size={13} /> <span className="setting-row-label-subtle">Neon glow color</span></span>
+            <input type="color" value={series.bandStyle.glowColor ?? FX.glowColor} onChange={(e) => updateStyle({ glowColor: e.target.value })} />
+          </label>
+          <label className="sm-field">
+            <span className="setting-row-label-icon" title="Glow size"><Icon name="special_effect" size={13} /> <span className="setting-row-label-subtle">Neon glow size</span></span>
+            <input type="range" min={0} max={20} step={0.5} value={series.bandStyle.glowSize ?? FX.glowSize} onChange={(e) => updateStyle({ glowSize: Number(e.target.value) })} />
+          </label>
+          <label className="sm-field">
+            <span className="setting-row-label-icon" title="Glow opacity"><Icon name="opacity" size={13} /> <span className="setting-row-label-subtle">Neon glow opacity</span></span>
+            <input type="range" min={0} max={1} step={0.05} value={series.bandStyle.glowOpacity ?? FX.glowOpacity} onChange={(e) => updateStyle({ glowOpacity: Number(e.target.value) })} />
           </label>
           <label className="sm-field">
             <span className="setting-row-label-icon" title="Kerning"><Icon name="kerning" size={13} /> <span className="setting-row-label-subtle">Kerning</span></span>

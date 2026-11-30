@@ -16,6 +16,7 @@ import { api } from "../lib/api";
 import { computeAutoFitTitleText } from "../lib/autoFitText";
 import { calendarLabel } from "../lib/calendarLabel";
 import { ensureFontLoaded } from "../lib/fontLoader";
+import { seedSeriesTextEffects } from "../lib/seriesTextEffects";
 import { duplicateCalendarById, renameCalendarById } from "../lib/calendarActions";
 import { DEFAULT_DATE_STYLE, DEFAULT_RATING_STYLE, DEFAULT_RUNTIME_STYLE, computeGeometry } from "../lib/calendarGeometry";
 import { deepMergeDefaults } from "../lib/deepMerge";
@@ -326,7 +327,7 @@ export function EditorPage() {
             textColor: seriesTagDefaults.textColor,
             opacity: seriesTagDefaults.opacity,
             kerning: seriesTagDefaults.kerning,
-            uppercase: seriesTagDefaults.uppercase,
+            ...seedSeriesTextEffects(seriesTagDefaults),
             lineSpacing: 1.08,
             justify: "center",
             offsetX: 0,

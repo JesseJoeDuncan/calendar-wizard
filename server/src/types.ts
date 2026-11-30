@@ -168,6 +168,16 @@ export interface SeriesBandStyle {
   offsetY: number;
   wordSizes?: number[];
   uppercase?: boolean;
+  dropShadowColor?: string;
+  dropShadowBlur?: number;
+  dropShadowOpacity?: number;
+  dropShadowOffsetX?: number;
+  dropShadowOffsetY?: number;
+  outlineColor?: string;
+  outlineWidth?: number;
+  glowColor?: string;
+  glowSize?: number;
+  glowOpacity?: number;
 }
 
 export interface Series {

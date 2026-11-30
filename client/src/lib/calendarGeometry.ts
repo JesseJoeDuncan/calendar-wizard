@@ -88,6 +88,16 @@ export const DEFAULT_CARD_TEXT: CardTextDefaults = {
     tagColor: "#2f6f7a",
     opacity: 1,
     kerning: 1.5,
+    dropShadowColor: "#000000",
+    dropShadowBlur: 5,
+    dropShadowOpacity: 0,
+    dropShadowOffsetX: 2,
+    dropShadowOffsetY: 2,
+    outlineColor: "#000000",
+    outlineWidth: 0,
+    glowColor: "#00e5ff",
+    glowSize: 0,
+    glowOpacity: 1,
   },
 };
 

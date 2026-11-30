@@ -201,6 +201,20 @@ export interface SeriesBandStyle {
   wordSizes?: number[];
   /** Render the series name in capitals. Undefined means true (the original look). */
   uppercase?: boolean;
+  /** Drop shadow behind the tag text. Undefined falls back to black / blur 5 / opacity 0 (no shadow — the original look). */
+  dropShadowColor?: string;
+  dropShadowBlur?: number;
+  dropShadowOpacity?: number;
+  /** Shadow position, px right / down of the text (negative = left / up). */
+  dropShadowOffsetX?: number;
+  dropShadowOffsetY?: number;
+  /** Outline around the tag text; width is the visible outer thickness in px (0/undefined = none). */
+  outlineColor?: string;
+  outlineWidth?: number;
+  /** Neon glow around the tag text; size is the halo radius in px (0/undefined = off), opacity its strength (0–1). */
+  glowColor?: string;
+  glowSize?: number;
+  glowOpacity?: number;
 }
 
 export interface Series {
@@ -418,6 +432,17 @@ export interface SeriesTagDefaults {
   kerning: number;
   /** Seeds a new series' bandStyle.uppercase (default true). */
   uppercase?: boolean;
+  /** Seed a new series' text drop shadow, outline, and neon glow (see SeriesBandStyle). */
+  dropShadowColor?: string;
+  dropShadowBlur?: number;
+  dropShadowOpacity?: number;
+  dropShadowOffsetX?: number;
+  dropShadowOffsetY?: number;
+  outlineColor?: string;
+  outlineWidth?: number;
+  glowColor?: string;
+  glowSize?: number;
+  glowOpacity?: number;
 }
 
 export interface CardTextDefaults {

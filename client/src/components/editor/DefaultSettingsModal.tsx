@@ -634,6 +634,94 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
                   step={0.1}
                   onChange={(v) => updateCardText("seriesTag", { kerning: v })}
                 />
+                <PaletteColorInput
+                  label="Drop shadow color"
+                  value={theme.cardText.seriesTag.dropShadowColor ?? "#000000"}
+                  defaultValue={factory.cardText.seriesTag.dropShadowColor ?? "#000000"}
+                  palette={theme.palette}
+                  onChange={(hex) => updateCardText("seriesTag", { dropShadowColor: hex })}
+                />
+                <SettingRow
+                  label="Drop shadow opacity" icon="dropshadow"
+                  value={theme.cardText.seriesTag.dropShadowOpacity ?? 0}
+                  defaultValue={factory.cardText.seriesTag.dropShadowOpacity ?? 0}
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  onChange={(v) => updateCardText("seriesTag", { dropShadowOpacity: v })}
+                />
+                <SettingRow
+                  label="Drop shadow blur" icon="dropshadow"
+                  value={theme.cardText.seriesTag.dropShadowBlur ?? 5}
+                  defaultValue={factory.cardText.seriesTag.dropShadowBlur ?? 5}
+                  min={0}
+                  max={20}
+                  step={0.5}
+                  onChange={(v) => updateCardText("seriesTag", { dropShadowBlur: v })}
+                />
+                <SettingRow
+                  label="Drop shadow X" icon="horizontal_distance"
+                  value={theme.cardText.seriesTag.dropShadowOffsetX ?? 2}
+                  defaultValue={factory.cardText.seriesTag.dropShadowOffsetX ?? 2}
+                  min={-10}
+                  max={10}
+                  step={0.5}
+                  unit="px"
+                  onChange={(v) => updateCardText("seriesTag", { dropShadowOffsetX: v })}
+                />
+                <SettingRow
+                  label="Drop shadow Y" icon="vertical_distance"
+                  value={theme.cardText.seriesTag.dropShadowOffsetY ?? 2}
+                  defaultValue={factory.cardText.seriesTag.dropShadowOffsetY ?? 2}
+                  min={-10}
+                  max={10}
+                  step={0.5}
+                  unit="px"
+                  onChange={(v) => updateCardText("seriesTag", { dropShadowOffsetY: v })}
+                />
+                <PaletteColorInput
+                  label="Outline color"
+                  value={theme.cardText.seriesTag.outlineColor ?? "#000000"}
+                  defaultValue={factory.cardText.seriesTag.outlineColor ?? "#000000"}
+                  palette={theme.palette}
+                  onChange={(hex) => updateCardText("seriesTag", { outlineColor: hex })}
+                />
+                <SettingRow
+                  label="Outline width" icon="text_size"
+                  value={theme.cardText.seriesTag.outlineWidth ?? 0}
+                  defaultValue={factory.cardText.seriesTag.outlineWidth ?? 0}
+                  min={0}
+                  max={6}
+                  step={0.25}
+                  unit="px"
+                  onChange={(v) => updateCardText("seriesTag", { outlineWidth: v })}
+                />
+                <PaletteColorInput
+                  label="Neon glow color"
+                  value={theme.cardText.seriesTag.glowColor ?? "#00e5ff"}
+                  defaultValue={factory.cardText.seriesTag.glowColor ?? "#00e5ff"}
+                  palette={theme.palette}
+                  onChange={(hex) => updateCardText("seriesTag", { glowColor: hex })}
+                />
+                <SettingRow
+                  label="Neon glow size" icon="special_effect"
+                  value={theme.cardText.seriesTag.glowSize ?? 0}
+                  defaultValue={factory.cardText.seriesTag.glowSize ?? 0}
+                  min={0}
+                  max={20}
+                  step={0.5}
+                  unit="px"
+                  onChange={(v) => updateCardText("seriesTag", { glowSize: v })}
+                />
+                <SettingRow
+                  label="Neon glow opacity" icon="opacity"
+                  value={theme.cardText.seriesTag.glowOpacity ?? 1}
+                  defaultValue={factory.cardText.seriesTag.glowOpacity ?? 1}
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  onChange={(v) => updateCardText("seriesTag", { glowOpacity: v })}
+                />
                 <p className="dsm-hint">Seeds newly-created series only — each series' tag stays independently editable afterward.</p>
               </div>
             )}
