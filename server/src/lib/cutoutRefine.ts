@@ -15,6 +15,9 @@ import { uploadsDir } from "../routes/images.js";
 
 export const CACHE_DIR = path.resolve("data/cache/images");
 
+/** Regions composited per pass in compositeRegions (bounds peak memory). */
+const REGION_CHUNK = 6;
+
 /** Longest side of a refined cut-out, px. Sharp enough for 300 DPI print; far smaller than a 4K original's PNG. */
 export const REFINED_MAX_SIDE = 2560;
 
@@ -138,20 +141,38 @@ export async function compositeRegions(sourceBytes: Buffer, regions: CutoutRegio
   const sx = w / baseW;
   const sy = h / baseH;
 
-  const layers = regions
-    .filter((r) => r.points.length >= 6)
-    .map((r) => {
-      const pts: string[] = [];
-      for (let i = 0; i + 1 < r.points.length; i += 2) pts.push(`${(r.points[i] * sx).toFixed(2)},${(r.points[i + 1] * sy).toFixed(2)}`);
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><polygon points="${pts.join(" ")}" fill="#fff"/></svg>`;
-      return { input: Buffer.from(svg), blend: r.mode === "add" ? ("over" as const) : ("dest-out" as const) };
-    });
+  // Each region is rendered only inside its own bounding box (not as a full-frame layer): a selection
+  // can have dozens of regions, and full-frame layers would need hundreds of MB.
+  const layers: { input: Buffer; left: number; top: number; blend: "over" | "dest-out" }[] = [];
+  for (const r of regions) {
+    if (r.points.length < 6) continue;
+    const xs: number[] = [];
+    const ys: number[] = [];
+    for (let i = 0; i + 1 < r.points.length; i += 2) {
+      xs.push(r.points[i] * sx);
+      ys.push(r.points[i + 1] * sy);
+    }
+    const left = Math.max(0, Math.floor(Math.min(...xs)) - 1);
+    const top = Math.max(0, Math.floor(Math.min(...ys)) - 1);
+    const right = Math.min(w, Math.ceil(Math.max(...xs)) + 1);
+    const bottom = Math.min(h, Math.ceil(Math.max(...ys)) + 1);
+    const bw = right - left;
+    const bh = bottom - top;
+    if (bw < 1 || bh < 1) continue; // entirely outside the image
+    const pts = xs.map((x, i) => `${(x - left).toFixed(2)},${(ys[i] - top).toFixed(2)}`).join(" ");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${bw}" height="${bh}"><polygon points="${pts}" fill="#fff"/></svg>`;
+    layers.push({ input: Buffer.from(svg), left, top, blend: r.mode === "add" ? "over" : "dest-out" });
+  }
   if (layers.length === 0) throw new Error("No usable regions");
 
-  const rgba = await sharp({ create: { width: w, height: h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite(layers)
-    .raw()
-    .toBuffer();
+  // Applied in order, a few layers at a time, so memory stays bounded however many regions there are.
+  let rgba: Buffer = Buffer.alloc(w * h * 4); // transparent
+  for (let i = 0; i < layers.length; i += REGION_CHUNK) {
+    rgba = await sharp(rgba, { raw: { width: w, height: h, channels: 4 } })
+      .composite(layers.slice(i, i + REGION_CHUNK))
+      .raw()
+      .toBuffer();
+  }
   const alpha = await sharp(rgba, { raw: { width: w, height: h, channels: 4 } }).extractChannel(3).raw().toBuffer();
   return joinPng(await sourceRgb(sourceBytes, w, h), alpha, w, h);
 }
