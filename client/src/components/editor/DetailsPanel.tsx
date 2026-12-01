@@ -307,7 +307,7 @@ export function DetailsPanel({ calendar, title, boxWidth, boxHeight, onChange, o
           value={style.fontSize}
           defaultValue={defaultFit?.fontSize ?? style.fontSize}
           min={6}
-          max={40}
+          max={60}
           step={0.1}
           disabled={!defaultFit}
           onChange={(v) => onChange({ ...title, titleTextStyle: { ...style, fontSize: v } })}
