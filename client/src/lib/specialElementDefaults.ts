@@ -57,6 +57,7 @@ export function makeCutoutElement(imageUrl: string): CutoutElement {
     visible: true,
     imageUrl,
     opacity: 1,
+    feather: 0,
     occludeDate: true,
     occludeTitle: false,
   };

@@ -38,6 +38,7 @@ export type IconName =
   | "edit_text"
   | "element_not_visible"
   | "element_visible"
+  | "feather"
   | "flip_horizontal"
   | "flip_vertical"
   | "font"

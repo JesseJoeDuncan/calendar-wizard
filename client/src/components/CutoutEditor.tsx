@@ -27,6 +27,7 @@ export function CutoutEditor({ cutout, image, onChange, onImageChange, onRemove 
         </label>
       </div>
       <SettingRow label="Opacity" icon="opacity" value={cutout.opacity} defaultValue={1} min={0} max={1} step={0.05} onChange={(v) => onChange({ opacity: v })} />
+      <SettingRow label="Feather edge" icon="feather" value={cutout.feather ?? 0} defaultValue={0} min={0} max={20} step={0.5} unit="px" onChange={(v) => onChange({ feather: v })} />
       <SettingRow
         label="Position X"
         icon="horizontal_distance"

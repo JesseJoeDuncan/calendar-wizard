@@ -49,6 +49,8 @@ export interface CutoutElement {
   /** Set when imageUrl was upgraded to a full-resolution version: the original (low-res) file, kept so the upgrade can be undone. */
   originalImageUrl?: string;
   opacity: number;
+  /** Softens the cut-out's edge: width of the fade, in card px. Absent or 0 = hard edge. */
+  feather?: number;
   occludeDate: boolean;
   occludeTitle: boolean;
 }
