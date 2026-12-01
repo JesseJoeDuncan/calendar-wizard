@@ -4,7 +4,7 @@
  *
  *   node dist/scripts/upgradeCutouts.js            dry run — reports what it WOULD do, changes nothing
  *   node dist/scripts/upgradeCutouts.js --apply    does it (after backing up calendars + cut-out history)
- *   ... --apply --limit 3                          builds at most 3 new files per run, then stops (re-run until done).
+ *   ... --apply --limit 3                          works on at most 3 cut-outs per run, then stops (re-run until done).
  *                                                  Use on small servers: memory is returned to the OS between runs.
  *
  * Run from the server directory (paths are relative to ./data). Safe to re-run: upgraded cut-outs are
@@ -26,7 +26,7 @@ const LIMIT = (() => {
   const n = i >= 0 ? Number(process.argv[i + 1]) : Infinity;
   return Number.isFinite(n) && n > 0 ? n : Infinity;
 })();
-let generated = 0; // new files built by this run, for --limit
+let worked = 0; // cut-outs this run has taken on (each means downloading + decoding a photo), for --limit
 const CAL_DIR = path.resolve("data/calendars");
 const HISTORY_DIR = path.resolve("data/cutout-history");
 
@@ -35,6 +35,9 @@ type Outcome = { status: "upgrade"; newUrl: string; how: string; bytes?: number 
 const memo = new Map<string, Promise<Outcome>>();
 
 async function upgradeOne(cutoutUrl: string, sourceUrl: string): Promise<Outcome> {
+  // Every cut-out costs a photo download + decode just to verify it, so the budget counts all of them, not only newly built files.
+  if (APPLY && worked >= LIMIT) return { status: "deferred" };
+  if (APPLY) worked++;
   try {
     const cutoutBytes = await readSourceBytes(cutoutUrl);
     const working = await readSourceBytes(sourceUrl);
@@ -61,8 +64,6 @@ async function upgradeOne(cutoutUrl: string, sourceUrl: string): Promise<Outcome
     try {
       bytes = (await readFile(file)).length; // already built (e.g. same cut-out shared by duplicated calendars)
     } catch {
-      if (generated >= LIMIT) return { status: "deferred" }; // over this run's budget: leave it for the next run
-      generated++;
       const hi = await readHiResSourceBytes(sourceUrl);
       let png: Buffer;
       if (useRegions) {
@@ -132,6 +133,7 @@ async function main() {
         const key = `${el.imageUrl}|${src}`;
         if (!memo.has(key)) memo.set(key, upgradeOne(el.imageUrl, src));
         const result = await memo.get(key)!;
+        (globalThis as { gc?: () => void }).gc?.(); // with `node --expose-gc`: hand buffers back between items on small servers
         if (result.status === "upgrade") {
           counts.upgraded++;
           console.log(`  ${label} ${APPLY ? "UPGRADED" : "would upgrade"}: ${result.how}${result.bytes ? ` (${(result.bytes / 1e6).toFixed(1)} MB)` : ""}`);
