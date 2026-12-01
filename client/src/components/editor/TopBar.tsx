@@ -1,6 +1,4 @@
-import type Konva from "konva";
 import { CalendarSwitcher } from "./CalendarSwitcher";
-import { ExportMenu } from "./ExportMenu";
 import { ThemeSwitch } from "./ThemeSwitch";
 import type { CalendarSummary } from "../../types/calendar";
 import { Icon } from "../Icon";
@@ -17,8 +15,7 @@ export interface TopBarEditorControls {
   onRedo: () => void;
   canUndo: boolean;
   canRedo: boolean;
-  stageRef: React.RefObject<Konva.Stage | null>;
-  exportFilenameBase: string;
+  onExport: () => void;
 }
 
 interface Props {
@@ -91,7 +88,9 @@ export function TopBar({ currentId, currentLabel, summaries, onSwitch, onNew, on
             <button className="btn-ghost" onClick={editor.onSave} disabled={editor.saving}>
               <Icon name="save" size={20} /> {editor.saving ? "Saving…" : "Save"}
             </button>
-            <ExportMenu stageRef={editor.stageRef} filenameBase={editor.exportFilenameBase} />
+            <button type="button" className="btn-dl" onClick={editor.onExport}>
+              <Icon name="download_or_export" /> Export
+            </button>
           </>
         )}
       </div>

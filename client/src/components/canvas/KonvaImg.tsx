@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { Image as KImage } from "react-konva";
 import useImage from "use-image";
 import { hexToRgb } from "../../lib/colorUtil";
+import { useCacheOptions } from "../../lib/exportRenderContext";
 import { proxiedImageUrl } from "../../lib/imageProxy";
 
 interface Props {
@@ -53,6 +54,8 @@ export function KonvaImg({
 }: Props) {
   const [img] = useImage(proxiedImageUrl(src), "anonymous");
   const nodeRef = useRef<Konva.Image>(null);
+  const cacheOptions = useCacheOptions();
+  const cacheRatio = cacheOptions?.pixelRatio;
 
   let finalX = x;
   let finalY = y;
@@ -73,14 +76,15 @@ export function KonvaImg({
   useEffect(() => {
     const node = nodeRef.current;
     if (!node || !img || !tintColor) return;
-    node.cache();
+    node.cache(cacheOptions);
     node.filters([Konva.Filters.RGB]);
     const [r, g, b] = hexToRgb(tintColor);
     node.red(r);
     node.green(g);
     node.blue(b);
     node.getLayer()?.batchDraw();
-  }, [img, tintColor, finalW, finalH]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [img, tintColor, finalW, finalH, cacheRatio]);
 
   if (!img) return null;
 

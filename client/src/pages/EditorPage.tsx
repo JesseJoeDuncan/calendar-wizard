@@ -1,11 +1,10 @@
-import type Konva from "konva";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { CalendarCanvas } from "../components/canvas/CalendarCanvas";
-import { ExportStage } from "../components/canvas/ExportStage";
 import { DefaultSettingsModal } from "../components/editor/DefaultSettingsModal";
 import { AddFilmModal } from "../components/editor/AddFilmModal";
 import { DetailsPanel } from "../components/editor/DetailsPanel";
+import { ExportModal } from "../components/editor/ExportModal";
 import { HeaderFooterDrawer } from "../components/editor/HeaderFooterDrawer";
 import { Icon } from "../components/Icon";
 import { LayoutMenu } from "../components/editor/LayoutMenu";
@@ -51,12 +50,12 @@ export function EditorPage() {
   const [headerFooterOpen, setHeaderFooterOpen] = useState(false);
   const [defaultSettingsOpen, setDefaultSettingsOpen] = useState(false);
   const [addFilmOpen, setAddFilmOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [reflowNotice, setReflowNotice] = useState<ReflowNotice | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [past, setPast] = useState<Calendar[]>([]);
   const [future, setFuture] = useState<Calendar[]>([]);
   const [autoSaveMinutes, setAutoSaveMinutesState] = useState(getAutoSaveMinutes());
-  const exportStageRef = useRef<Konva.Stage>(null);
   const historyTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const historyBaseRef = useRef<Calendar | null>(null);
   const isDirtyRef = useRef(false);
@@ -266,6 +265,21 @@ export function EditorPage() {
     setReflowNotice(null);
   }
 
+  /** After a successful export: remember the version used so the next export defaults to the one after it. */
+  async function handleExported(version: number) {
+    if (!calendar) return;
+    const next = { ...calendar, lastExportVersion: version };
+    setCalendar(next); // deliberately not an undoable edit — it's bookkeeping, not a design change
+    try {
+      await api.saveCalendar(next);
+      isDirtyRef.current = false;
+      lastSavedAtRef.current = Date.now();
+    } catch (err) {
+      console.error(err);
+      isDirtyRef.current = true; // the periodic autosave will retry
+    }
+  }
+
   function handleImageOffsetChange(titleId: string, offsetX: number, offsetY: number) {
     if (!calendar) return;
     updateCalendar({
@@ -426,7 +440,6 @@ export function EditorPage() {
     : [...summaries, { id: calendar.id, season: calendar.season, customSeasonLabel: calendar.customSeasonLabel, customName: calendar.customName, year: calendar.year, updatedAt: calendar.updatedAt, createdAt: calendar.createdAt }];
   // Cards flagged by the last add/remove that still exist (a later removal may have taken some out).
   const reflowNoticeCustomized = reflowNotice ? reflowNotice.customizedIds.filter((tid) => calendar.titles.some((t) => t.id === tid)) : [];
-  const exportLabel = calendar.season === "Custom" ? calendar.customSeasonLabel || "Custom" : calendar.season;
 
   return (
     <div className="editor-page">
@@ -455,8 +468,7 @@ export function EditorPage() {
           onRedo: redo,
           canUndo: past.length > 0,
           canRedo: future.length > 0,
-          stageRef: exportStageRef,
-          exportFilenameBase: `Onyx-Downtown-${exportLabel}-${calendar.year}`,
+          onExport: () => setExportOpen(true),
         }}
       />
 
@@ -572,7 +584,7 @@ export function EditorPage() {
         <DefaultSettingsModal calendar={calendar} onClose={() => setDefaultSettingsOpen(false)} onApplyToCalendar={(theme) => updateCalendar({ theme })} />
       )}
 
-      <ExportStage ref={exportStageRef} calendar={calendar} layout={layout} geometry={geometry} />
+      {exportOpen && <ExportModal calendar={calendar} layout={layout} geometry={geometry} onClose={() => setExportOpen(false)} onExported={handleExported} />}
     </div>
   );
 }

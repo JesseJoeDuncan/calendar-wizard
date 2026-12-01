@@ -229,6 +229,7 @@ export interface Calendar {
   season: Season;
   customSeasonLabel?: string;
   customName?: string;
+  lastExportVersion?: number;
   year: number;
   titles: Title[];
   series: Series[];

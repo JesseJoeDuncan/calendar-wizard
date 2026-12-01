@@ -1,8 +1,10 @@
+import { useEffect, useState } from "react";
 import { Group, Image as KonvaImage, Rect, Text } from "react-konva";
 import type Konva from "konva";
 import useImage from "use-image";
 import type { BoxGeometry } from "../../lib/calendarGeometry";
 import { formatDateBadge, formatRuntime } from "../../lib/format";
+import { hiResPhotoUrl, useExportRender, useTrackImageLoad } from "../../lib/exportRenderContext";
 import { computeImageDrawRect } from "../../lib/imageFit";
 import type { BoxLayout, CornerWeight } from "../../lib/layoutEngine";
 import { placeholderGradient } from "../../lib/placeholderPalette";
@@ -68,7 +70,16 @@ export function TitleBoxNode({
   ];
   const [gradA, gradB] = placeholderGradient(title.id);
 
-  const [img] = useImage(proxiedImageUrl(title.image?.url), "anonymous");
+  // During export the photo is swapped for TMDB's full-size original (same aspect ratio, so the
+  // framing is identical); if that file can't be loaded it falls back to the working copy.
+  const exportRender = useExportRender();
+  const [hiResFailed, setHiResFailed] = useState(false);
+  const photoUrl = exportRender?.hiResPhotos && !hiResFailed ? hiResPhotoUrl(title.image?.url) : title.image?.url;
+  const [img, imgStatus] = useImage(proxiedImageUrl(photoUrl), "anonymous");
+  useTrackImageLoad(imgStatus, Boolean(photoUrl));
+  useEffect(() => {
+    if (imgStatus === "failed" && photoUrl !== title.image?.url) setHiResFailed(true);
+  }, [imgStatus, photoUrl, title.image?.url]);
 
   const drawImg =
     img && title.image

@@ -5,7 +5,8 @@ export async function duplicateCalendarById(id: string): Promise<string> {
   const full = await api.getCalendar(id);
   const newId = crypto.randomUUID();
   const now = new Date().toISOString();
-  await api.saveCalendar({ ...full, id: newId, createdAt: now, updatedAt: now });
+  // A duplicate is a new project: its export numbering starts over rather than continuing the original's.
+  await api.saveCalendar({ ...full, id: newId, createdAt: now, updatedAt: now, lastExportVersion: undefined });
   return newId;
 }
 

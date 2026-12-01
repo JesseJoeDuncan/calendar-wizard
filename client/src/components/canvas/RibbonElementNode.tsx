@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { Image as KonvaImage, Text } from "react-konva";
 import useImage from "use-image";
 import { makeColorizeFilter } from "../../lib/colorizeFilter";
+import { useCacheOptions } from "../../lib/exportRenderContext";
 import { computeRibbonPlacement, ribbonFontSizeFromFillPct, RIBBON_ASSETS, RIBBON_TEXT_PERP_X, RIBBON_TEXT_PERP_Y } from "../../lib/ribbonGeometry";
 import { measureTextWidth } from "../../lib/textMeasure";
 import type { RibbonElement } from "../../types/calendar";
@@ -22,6 +23,8 @@ interface Props {
 export function RibbonElementNode({ ribbon, boxX, boxY, boxW }: Props) {
   const [img] = useImage(RIBBON_ASSETS[ribbon.size].src, "anonymous");
   const imgRef = useRef<Konva.Image>(null);
+  const cacheOptions = useCacheOptions();
+  const cacheRatio = cacheOptions?.pixelRatio;
 
   useEffect(() => {
     const node = imgRef.current;
@@ -29,10 +32,11 @@ export function RibbonElementNode({ ribbon, boxX, boxY, boxW }: Props) {
     // .cache() snapshots the node's rendered bitmap at its CURRENT width/height — since those change
     // with scale, the cache (and therefore the filtered/colorized bitmap) has to be retaken whenever
     // scale changes too, or the ribbon keeps rendering at its old size while only its position moves.
-    node.cache();
+    node.cache(cacheOptions);
     node.filters([makeColorizeFilter(ribbon.color)]);
     node.getLayer()?.batchDraw();
-  }, [img, ribbon.color, ribbon.size, ribbon.scale]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [img, ribbon.color, ribbon.size, ribbon.scale, cacheRatio]);
 
   if (!ribbon.visible || !img) return null;
 

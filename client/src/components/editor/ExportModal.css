@@ -1,0 +1,283 @@
+/* Dimmed backdrop, same idea as the Default Settings window. */
+.ex-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3vh 3vw;
+  background: rgba(6, 9, 10, 0.72);
+}
+
+.ex-panel {
+  width: min(640px, 100%);
+  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  border-radius: var(--radius-sm);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
+}
+
+.ex-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.9rem;
+  background: var(--titlebar-bg);
+  color: var(--titlebar-text);
+}
+
+.ex-top h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ex-body {
+  padding: 0.9rem 1rem 0.4rem;
+  overflow-y: auto;
+}
+
+.ex-heading {
+  margin: 0 0 0.5rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ex-types {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.ex-type {
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  border-radius: var(--radius-sm);
+}
+
+.ex-type.on {
+  border-color: var(--accent);
+}
+
+.ex-type-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+}
+
+.ex-type-head input[type="checkbox"] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--accent);
+}
+
+.ex-type-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ex-type-name {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.ex-type-note {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.ex-type-size {
+  flex: none;
+  min-width: 6.5rem;
+  text-align: right;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.ex-type.on .ex-type-size {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.ex-sub {
+  padding: 0.1rem 0.8rem 0.7rem 2.3rem;
+}
+
+.ex-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.ex-sub-label {
+  flex: none;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.ex-sub-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.ex-sub-value {
+  flex: none;
+  min-width: 2.2rem;
+  text-align: right;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Tick marks under the stepped slider: one per discrete step. */
+.ex-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.05rem 2.9rem 0 4rem;
+  padding: 0 6px;
+}
+
+.ex-ticks span {
+  width: 2px;
+  height: 6px;
+  background: var(--border);
+}
+
+.ex-ticks span.cur {
+  background: var(--accent);
+  height: 9px;
+}
+
+.ex-radio {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.25rem 0;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.ex-radio input {
+  margin-top: 0.2rem;
+  accent-color: var(--accent);
+}
+
+.ex-radio small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.ex-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.ex-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.9rem;
+  min-width: 0;
+}
+
+.ex-field > span {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ex-field small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.ex-field select,
+.ex-field input[type="text"] {
+  min-width: 0;
+  padding: 0.4rem 0.55rem;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  border-radius: var(--radius-sm);
+}
+
+.ex-name-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ex-name-row input {
+  flex: 1;
+}
+
+.ex-status,
+.ex-hint,
+.ex-error,
+.ex-done {
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.ex-status {
+  color: var(--focus);
+}
+
+.ex-hint {
+  color: var(--text-muted);
+}
+
+.ex-error {
+  padding: 0.45rem 0.6rem;
+  color: var(--danger);
+  background: var(--accent-soft);
+  border-radius: var(--radius-sm);
+}
+
+.ex-done {
+  color: var(--text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.ex-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border-top: 2px solid var(--bevel-dark);
+  background: var(--surface-2);
+}
+
+@media (max-width: 560px) {
+  .ex-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -478,6 +478,8 @@ export interface Calendar {
   customSeasonLabel?: string;
   /** User-set rename (via the TopBar calendar switcher) — overrides the computed season/year label when present. */
   customName?: string;
+  /** Version number of the most recent export (the "v3" in NTCal.Winter27.v3) — the Export window defaults to the next one. */
+  lastExportVersion?: number;
   year: number;
   titles: Title[];
   series: Series[];

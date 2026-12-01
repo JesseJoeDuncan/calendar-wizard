@@ -4,6 +4,7 @@ import { Image as KonvaImage } from "react-konva";
 import useImage from "use-image";
 import { buildEchoLayers } from "../../lib/echoEffect";
 import { hexToRgb } from "../../lib/colorUtil";
+import { useCacheOptions } from "../../lib/exportRenderContext";
 import type { EchoLayerStyle } from "../../types/calendar";
 
 interface Props {
@@ -37,18 +38,22 @@ interface TintedCopyProps {
  */
 function TintedCopy({ img, x, y, width, height, color, listening }: TintedCopyProps) {
   const nodeRef = useRef<Konva.Image>(null);
+  // Konva caches at the screen's pixel ratio by default; export renders must cache at the export ratio or the tinted art is upscaled (soft).
+  const cacheOptions = useCacheOptions();
+  const cacheRatio = cacheOptions?.pixelRatio;
 
   useEffect(() => {
     const node = nodeRef.current;
     if (!node) return;
-    node.cache();
+    node.cache(cacheOptions);
     node.filters([Konva.Filters.RGB]);
     const [r, g, b] = hexToRgb(color);
     node.red(r);
     node.green(g);
     node.blue(b);
     node.getLayer()?.batchDraw();
-  }, [img, color, width, height, x, y]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [img, color, width, height, x, y, cacheRatio]);
 
   return <KonvaImage ref={nodeRef} image={img} x={x} y={y} width={width} height={height} listening={listening} />;
 }
