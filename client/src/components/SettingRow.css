@@ -34,7 +34,6 @@
 }
 
 .setting-num {
-  width: 4.2rem;
   border: 2px solid;
   border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
   border-radius: var(--radius-sm);
@@ -73,5 +72,25 @@
 }
 
 .setting-row input[type="range"] {
+  width: 100%;
+}
+
+.setting-row-left {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+/* Color and font rows have no slider beneath, so the head needn't leave room for one. */
+.color-row .setting-row-head {
+  margin-bottom: 0;
+}
+
+.font-row .setting-row-head {
+  margin-bottom: 0.25rem;
+}
+
+.font-row .fs-trigger {
   width: 100%;
 }

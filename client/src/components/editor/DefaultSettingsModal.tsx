@@ -15,7 +15,7 @@ import type { BackgroundTextureStyle, Calendar, CalendarTheme, CardTextDefaults,
 import { HeaderFooterDrawer } from "./HeaderFooterDrawer";
 import { PaletteEditor } from "./PaletteEditor";
 import "./DefaultSettingsModal.css";
-import { FontSelect } from "../FontSelect";
+import { FontRow } from "../PropertyRows";
 
 const RATINGS: MpaRating[] = ["G", "PG", "PG-13", "R", "NC-17", "NR"];
 
@@ -302,10 +302,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
                   unit="px"
                   onChange={(v) => updateSpacing({ dateMonthGap: v })}
                 />
-                <label className="drawer-field">
-                  <span className="setting-row-label-icon" title="Font"><Icon name="font" size={13} /> <span className="setting-row-label-subtle">Font</span></span>
-                  <FontSelect value={theme.cardText.date.fontFamily} onChange={(v) => updateCardText("date", { fontFamily: v })} />
-                </label>
+                <FontRow value={theme.cardText.date.fontFamily} defaultValue={factory.cardText.date.fontFamily} onChange={(v) => updateCardText("date", { fontFamily: v })} />
                 <PaletteColorInput label="Color" value={theme.cardText.date.color} defaultValue={factory.cardText.date.color} palette={theme.palette} onChange={(hex) => updateCardText("date", { color: hex })} />
                 <SettingRow label="Margin from left" icon="horizontal_distance" value={theme.cardText.date.marginX} defaultValue={factory.cardText.date.marginX} min={0} max={40} unit="px" onChange={(v) => updateCardText("date", { marginX: v })} />
                 <SettingRow label="Margin from top" icon="vertical_distance" value={theme.cardText.date.marginY} defaultValue={factory.cardText.date.marginY} min={0} max={40} unit="px" onChange={(v) => updateCardText("date", { marginY: v })} />
@@ -340,10 +337,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
             {activeCategory === "cardTitle" && (
               <div className="dsm-pane">
                 <h3>Title Text</h3>
-                <label className="drawer-field">
-                  <span className="setting-row-label-icon" title="Font"><Icon name="font" size={13} /> <span className="setting-row-label-subtle">Font</span></span>
-                  <FontSelect value={theme.cardText.title.fontFamily} onChange={(v) => updateCardText("title", { fontFamily: v })} />
-                </label>
+                <FontRow value={theme.cardText.title.fontFamily} defaultValue={factory.cardText.title.fontFamily} onChange={(v) => updateCardText("title", { fontFamily: v })} />
                 <PaletteColorInput label="Color" value={theme.cardText.title.color} defaultValue={factory.cardText.title.color} palette={theme.palette} onChange={(hex) => updateCardText("title", { color: hex })} />
                 <SettingRow
                   label="Margin from left/right" icon="horizontal_distance"
@@ -386,10 +380,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
             {activeCategory === "cardRuntime" && (
               <div className="dsm-pane">
                 <h3>Runtime</h3>
-                <label className="drawer-field">
-                  <span className="setting-row-label-icon" title="Font"><Icon name="font" size={13} /> <span className="setting-row-label-subtle">Font</span></span>
-                  <FontSelect value={theme.cardText.runtime.fontFamily} onChange={(v) => updateCardText("runtime", { fontFamily: v })} />
-                </label>
+                <FontRow value={theme.cardText.runtime.fontFamily} defaultValue={factory.cardText.runtime.fontFamily} onChange={(v) => updateCardText("runtime", { fontFamily: v })} />
                 <PaletteColorInput label="Color" value={theme.cardText.runtime.color} defaultValue={factory.cardText.runtime.color} palette={theme.palette} onChange={(hex) => updateCardText("runtime", { color: hex })} />
                 <SettingRow label="Size" icon="text_size" value={theme.cardText.runtime.baseSize} defaultValue={factory.cardText.runtime.baseSize} min={4} max={24} step={0.1} onChange={(v) => updateCardText("runtime", { baseSize: v })} />
                 <SettingRow label="Kerning" icon="kerning" value={theme.cardText.runtime.kerning} defaultValue={factory.cardText.runtime.kerning} min={-2} max={6} step={0.1} onChange={(v) => updateCardText("runtime", { kerning: v })} />
@@ -583,10 +574,7 @@ export function DefaultSettingsModal({ calendar, onClose, onApplyToCalendar }: P
             {activeCategory === "cardSeriesTag" && (
               <div className="dsm-pane">
                 <h3>Series Tags</h3>
-                <label className="drawer-field">
-                  <span className="setting-row-label-icon" title="Font"><Icon name="font" size={13} /> <span className="setting-row-label-subtle">Font</span></span>
-                  <FontSelect value={theme.cardText.seriesTag.fontFamily} onChange={(v) => updateCardText("seriesTag", { fontFamily: v })} />
-                </label>
+                <FontRow value={theme.cardText.seriesTag.fontFamily} defaultValue={factory.cardText.seriesTag.fontFamily} onChange={(v) => updateCardText("seriesTag", { fontFamily: v })} />
                 <label className="drawer-field dsm-checkbox-field">
                   <span>All caps</span>
                   <input type="checkbox" checked={theme.cardText.seriesTag.uppercase !== false} onChange={(e) => updateCardText("seriesTag", { uppercase: e.target.checked })} />

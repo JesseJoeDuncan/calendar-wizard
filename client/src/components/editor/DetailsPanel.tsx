@@ -15,6 +15,9 @@ import { makeAnniversaryBadgeElement, makeCutoutElement, makeRibbonElement } fro
 import type { Calendar, CustomElementKind, ImageCandidate, MpaRating, SpecialElement, Title } from "../../types/calendar";
 import { useFontEpoch } from "../../lib/fontLoader";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { ImageHoverPreview } from "./ImageHoverPreview";
+import { scoreResolutions, sortByResolution, useCandidateResolutions } from "../../lib/imageResolutions";
+import { ResolutionScoreIcon } from "./ResolutionScoreIcon";
 import "./DetailsPanel.css";
 
 const MPA_OPTIONS: MpaRating[] = ["NR", "G", "PG", "PG-13", "R", "NC-17"];
@@ -35,6 +38,7 @@ export function DetailsPanel({ calendar, title, boxWidth, boxHeight, onChange, o
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [addSpecialMenuOpen, setAddSpecialMenuOpen] = useState(false);
   const [cutoutModalOpen, setCutoutModalOpen] = useState(false);
+  const [hoverPreview, setHoverPreview] = useState<{ candidate: ImageCandidate; x: number; y: number } | null>(null);
 
   function pickCandidate(candidate: ImageCandidate) {
     onChange({
@@ -137,6 +141,9 @@ export function DetailsPanel({ calendar, title, boxWidth, boxHeight, onChange, o
   }
 
   const candidates = title.imageCandidates ?? [];
+  const resolutions = useCandidateResolutions(title.tmdbId, candidates);
+  const resolutionScores = scoreResolutions(candidates, resolutions);
+  const sortedCandidates = sortByResolution(candidates, resolutions, resolutionScores);
   const currentUrl = title.image?.url;
   const words = title.name.split(/\s+/).filter(Boolean);
   const style = title.titleTextStyle;
@@ -152,7 +159,7 @@ export function DetailsPanel({ calendar, title, boxWidth, boxHeight, onChange, o
 
       <div className="field-group">
         <label>Date</label>
-        <input type="date" className="field-input" value={title.date} onChange={(e) => onChange({ ...title, date: e.target.value })} />
+        <input type="date" className="field-input field-input-fit" value={title.date} onChange={(e) => onChange({ ...title, date: e.target.value })} />
       </div>
 
       <CollapsibleSection
@@ -163,15 +170,32 @@ export function DetailsPanel({ calendar, title, boxWidth, boxHeight, onChange, o
       >
         <div className="field-group">
           <label>Choose image</label>
+          {hoverPreview && <ImageHoverPreview {...hoverPreview} resolution={resolutions.get(hoverPreview.candidate.tmdbPath)} />}
           <div className="img-grid">
-            {candidates.map((c) => (
-              <button key={c.tmdbPath} type="button" className={`img-opt ${currentUrl === c.fullUrl ? "sel" : ""}`} onClick={() => pickCandidate(c)}>
-                <img src={proxiedImageUrl(c.thumbUrl)} alt="" loading="lazy" />
+            {sortedCandidates.map((c) => {
+              const res = resolutions.get(c.tmdbPath);
+              return (
+                <div key={c.tmdbPath} className="img-cell">
+                  <ResolutionScoreIcon selected={currentUrl === c.fullUrl} score={resolutionScores.get(c.tmdbPath)} resolution={res ? `${res.width} x ${res.height}` : undefined} />
+                  <button
+                    type="button"
+                    className={`img-opt ${currentUrl === c.fullUrl ? "sel" : ""}`}
+                    onClick={() => pickCandidate(c)}
+                    onMouseEnter={(e) => setHoverPreview({ candidate: c, x: e.clientX, y: e.clientY })}
+                    onMouseMove={(e) => setHoverPreview({ candidate: c, x: e.clientX, y: e.clientY })}
+                    onMouseLeave={() => setHoverPreview(null)}
+                  >
+                    <img src={proxiedImageUrl(c.thumbUrl)} alt="" loading="lazy" />
+                  </button>
+                </div>
+              );
+            })}
+            <div className="img-cell">
+              <ResolutionScoreIcon />
+              <button type="button" className="img-opt upload" onClick={() => fileInputRef.current?.click()} title="Upload your own image">
+                <Icon name="upload_image" size={20} />
               </button>
-            ))}
-            <button type="button" className="img-opt upload" onClick={() => fileInputRef.current?.click()} title="Upload your own image">
-              <Icon name="upload_image" size={20} />
-            </button>
+            </div>
             <input
               ref={fileInputRef}
               type="file"
@@ -420,7 +444,7 @@ export function DetailsPanel({ calendar, title, boxWidth, boxHeight, onChange, o
           <label>Runtime (minutes)</label>
           <input
             type="number"
-            className="field-input"
+            className="field-input field-input-short"
             value={title.runtimeMinutes ?? ""}
             onChange={(e) => onChange({ ...title, runtimeMinutes: Number(e.target.value) || undefined })}
           />

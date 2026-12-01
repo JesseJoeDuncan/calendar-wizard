@@ -1,0 +1,24 @@
+.color-droplet {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  cursor: pointer;
+}
+
+/* The native picker is only here to open the browser's color dialog — it's invisible. */
+.color-droplet input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* A colour (almost) the same as the panel behind it: trace the droplet so it never disappears.
+   (The filter sits on this wrapper because on the icon itself the mask would clip it away.) */
+.color-droplet.weak {
+  filter: drop-shadow(0.7px 0 0 var(--text-muted)) drop-shadow(-0.7px 0 0 var(--text-muted)) drop-shadow(0 0.7px 0 var(--text-muted)) drop-shadow(0 -0.7px 0 var(--text-muted));
+}

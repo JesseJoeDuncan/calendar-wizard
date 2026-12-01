@@ -1,6 +1,7 @@
 import { nextId } from "./draftTypes";
 import { DEFAULT_RIBBON_STRIP_WIDTH_RATIO, RIBBON_ASSETS } from "./ribbonGeometry";
 import type { AnniversaryBadgeElement, CutoutElement, RibbonElement } from "../types/calendar";
+import { DEFAULT_RIBBON_COLOR, DEFAULT_RIBBON_LINE_SPACING, DEFAULT_RIBBON_LINKED, makeRibbonLine } from "./ribbonLines";
 
 const FALLBACK_BOX_W = 240;
 const FALLBACK_BOX_H = 340;
@@ -18,15 +19,13 @@ export function makeRibbonElement(boxWidth: number | null): RibbonElement {
     kind: "ribbon",
     visible: true,
     size,
-    color: "#b7202f",
+    color: DEFAULT_RIBBON_COLOR,
     scale,
     offsetX: 0,
     offsetY: 0,
-    text: "",
-    textColor: "#ffffff",
-    textFontFamily: "Futura Wizard Condensed",
-    textKerning: 0,
-    textFillPct: 85,
+    lines: [makeRibbonLine()],
+    lineSpacing: DEFAULT_RIBBON_LINE_SPACING,
+    linked: { ...DEFAULT_RIBBON_LINKED },
     textOffset: 0,
   };
 }

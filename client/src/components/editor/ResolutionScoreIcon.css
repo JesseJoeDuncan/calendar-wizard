@@ -1,0 +1,24 @@
+/* Width is fixed; height follows the thumbnail beside it (a hair shorter). */
+.res-score {
+  flex: none;
+  width: 9px;
+  height: calc(100% - 2px);
+  align-self: center;
+}
+
+.res-score-empty {
+  display: block;
+}
+
+.res-score rect.off {
+  fill: color-mix(in srgb, var(--surface) 65%, var(--text-muted) 35%);
+}
+
+.res-score rect.on {
+  fill: var(--text-muted);
+}
+
+/* the icon of the currently chosen image takes the same orange as its thumbnail's outline */
+.res-score.selected rect.on {
+  fill: var(--accent);
+}

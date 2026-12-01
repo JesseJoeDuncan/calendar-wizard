@@ -1,10 +1,12 @@
 import { useRef } from "react";
-import { HexColorInput } from "./HexColorInput";
+import { ColorRow } from "./PropertyRows";
 import { Icon } from "./Icon";
 import { SettingRow } from "./SettingRow";
 import { api } from "../lib/api";
 import type { FillStyle } from "../types/calendar";
 import "./FillStyleEditor.css";
+
+const DEFAULT_FILL_COLOR = "#2f6f7a";
 
 const TYPE_OPTIONS: { value: FillStyle["type"]; label: string }[] = [
   { value: "color", label: "Solid" },
@@ -44,7 +46,7 @@ export function FillStyleEditor({ fill, onChange }: Props) {
               if (opt.value === fill.type) return;
               // A color/gradient hex and an image URL aren't interchangeable — carrying one over
               // as the other (e.g. treating "#2f6f7a" as an image src) sends a bogus proxy request.
-              const value = opt.value === "image" ? (fill.type === "image" ? fill.value : "") : fill.type === "image" ? "#2f6f7a" : fill.value || "#2f6f7a";
+              const value = opt.value === "image" ? (fill.type === "image" ? fill.value : "") : fill.type === "image" ? DEFAULT_FILL_COLOR : fill.value || DEFAULT_FILL_COLOR;
               onChange({ type: opt.value, value });
             }}
           >
@@ -53,13 +55,13 @@ export function FillStyleEditor({ fill, onChange }: Props) {
         ))}
       </div>
 
-      {fill.type === "color" && <HexColorInput value={fill.value} onChange={(hex) => onChange({ value: hex })} />}
+      {fill.type === "color" && <ColorRow label="Color" value={fill.value} defaultValue={DEFAULT_FILL_COLOR} onChange={(hex) => onChange({ value: hex })} />}
 
       {fill.type === "gradient" && (
         <>
           <div className="fse-gradient-stops">
-            <HexColorInput value={fill.value} onChange={(hex) => onChange({ value: hex })} />
-            <HexColorInput value={fill.value2 || fill.value} onChange={(hex) => onChange({ value2: hex })} />
+            <ColorRow label="Start color" value={fill.value} defaultValue={DEFAULT_FILL_COLOR} onChange={(hex) => onChange({ value: hex })} />
+            <ColorRow label="End color" value={fill.value2 || fill.value} defaultValue={DEFAULT_FILL_COLOR} onChange={(hex) => onChange({ value2: hex })} />
           </div>
           <div
             className="fse-gradient-preview"

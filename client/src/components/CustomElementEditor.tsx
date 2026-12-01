@@ -1,11 +1,10 @@
 import { useRef } from "react";
-import { HexColorInput } from "./HexColorInput";
+import { ColorRow, FontRow } from "./PropertyRows";
 import { Icon } from "./Icon";
 import { SettingRow } from "./SettingRow";
 import { api } from "../lib/api";
 import type { CustomElementStyle } from "../types/calendar";
 import "./CustomElementEditor.css";
-import { FontSelect } from "./FontSelect";
 import { BUILTIN_FONTS } from "../lib/fontLoader";
 
 
@@ -45,11 +44,8 @@ export function CustomElementEditor({ element, onChange, onRemove, offsetRange, 
             value={element.text ?? ""}
             onChange={(e) => onChange({ text: e.target.value })}
           />
-          <label className="drawer-field ce-font-field">
-            <span title="Font"><Icon name="font" size={13} /></span>
-            <FontSelect value={element.fontFamily ?? BUILTIN_FONTS[0]} onChange={(v) => onChange({ fontFamily: v })} />
-          </label>
-          <HexColorInput value={element.color ?? "#000000"} onChange={(hex) => onChange({ color: hex })} />
+          <FontRow value={element.fontFamily ?? BUILTIN_FONTS[0]} defaultValue={BUILTIN_FONTS[0]} onChange={(v) => onChange({ fontFamily: v })} />
+          <ColorRow label="Color" value={element.color ?? "#000000"} defaultValue="#000000" onChange={(hex) => onChange({ color: hex })} />
           <SettingRow label="Text size" icon="text_size" value={element.fontSize ?? 16} defaultValue={16} min={4} max={120} step={0.5} onChange={(v) => onChange({ fontSize: v })} />
           <SettingRow label="Kerning" icon="kerning" value={element.kerning ?? 0} defaultValue={0} min={-4} max={12} step={0.1} onChange={(v) => onChange({ kerning: v })} />
         </>

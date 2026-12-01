@@ -1,25 +1,8 @@
-.pci {
-  margin-bottom: 0.55rem;
-}
-
-.pci-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.82rem;
-}
-
-.pci-label {
-  color: var(--text-muted);
-  flex: none;
-  width: 8rem;
-}
-
 .pci-swatches {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
-  margin: 0.3rem 0 0 8.6rem;
+  margin-top: 0.35rem;
 }
 
 .pci-swatch {

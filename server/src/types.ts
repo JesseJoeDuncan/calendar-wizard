@@ -4,6 +4,14 @@ export type MpaRating = "G" | "PG" | "PG-13" | "R" | "NC-17" | "NR";
 
 export type RibbonSize = "short" | "long";
 
+export interface RibbonTextLine {
+  text: string;
+  fontFamily: string;
+  color: string;
+  kerning: number;
+  fillPct: number;
+}
+
 export interface RibbonElement {
   id: string;
   kind: "ribbon";
@@ -13,11 +21,9 @@ export interface RibbonElement {
   scale: number;
   offsetX: number;
   offsetY: number;
-  text: string;
-  textColor: string;
-  textFontFamily: string;
-  textKerning: number;
-  textFillPct: number;
+  lines: RibbonTextLine[];
+  lineSpacing: number;
+  linked: { fontFamily: boolean; color: boolean; kerning: boolean; fillPct: boolean };
   textOffset: number;
 }
 
@@ -90,6 +96,9 @@ export interface ImageCandidate {
   kind: "backdrop" | "poster";
   voteScore: number;
   aspectRatio: number;
+  /** The image's full original size, px (TMDB's own numbers). Missing on candidates saved before this was recorded. */
+  width?: number;
+  height?: number;
 }
 
 export interface TitleTextStyle {

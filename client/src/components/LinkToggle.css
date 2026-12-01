@@ -1,0 +1,22 @@
+/* Just the chain itself, no box: orange when this option is matched across lines, the same faded
+   tone as the neighbouring label text when each line keeps its own. */
+.link-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: color-mix(in srgb, var(--surface) 65%, var(--text-muted) 35%);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.link-toggle:hover {
+  color: var(--text-muted);
+}
+
+.link-toggle.on,
+.link-toggle.on:hover {
+  color: var(--accent);
+}

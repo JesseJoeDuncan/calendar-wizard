@@ -52,14 +52,88 @@
   text-decoration: underline;
 }
 
-/* .drawer-field's shared `span { width: 8rem }` is sized for a text label — here the span is just an
-   icon, so that fixed width starves the select of room and pushes it past the panel's right edge. */
-.drawer-field.ce-font-field span {
-  width: auto;
-  flex: none;
+/* Ribbon: stacked text lines, one input each; the highlighted one is the line the formatting controls edit. */
+.rb-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
-.drawer-field.ce-font-field select {
+.rb-line {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.rb-line.sel {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.rb-line .field-input {
   flex: 1;
   min-width: 0;
+}
+
+.rb-line-num,
+.rb-line-del {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  background: var(--surface-2);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.rb-line-del:hover {
+  color: var(--danger);
+}
+
+.rb-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  align-self: flex-start;
+  margin-top: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.72rem;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.rb-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rb-fmt-hint {
+  margin: -0.15rem 0 0.5rem;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.rb-fmt-head {
+  margin: 0.6rem 0 0.35rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }

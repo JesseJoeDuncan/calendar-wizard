@@ -28,6 +28,7 @@ export const api = {
 
   randomMovies: (count: number) => json<{ results: TmdbSearchResult[] }>(fetch(`/api/tmdb/random?count=${count}`)),
 
+  getImageSizes: (id: number, paths: string[]) => json<{ sizes: Record<string, [number, number]> }>(fetch(`/api/tmdb/movie/${id}/image-sizes?paths=${encodeURIComponent(paths.join(","))}`)),
   getMovieDetail: (id: number) => json<TmdbMovieDetail>(fetch(`/api/tmdb/movie/${id}`)),
 
   listCalendars: () => json<{ calendars: CalendarSummary[] }>(fetch("/api/calendars")),

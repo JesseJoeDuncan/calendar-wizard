@@ -1,3 +1,5 @@
+import sharp from "sharp";
+
 const TMDB_BASE = "https://api.themoviedb.org/3";
 const IMG_BASE = "https://image.tmdb.org/t/p";
 
@@ -94,6 +96,8 @@ export interface TmdbImageCandidate {
   kind: "backdrop" | "poster";
   voteScore: number;
   aspectRatio: number;
+  width?: number;
+  height?: number;
 }
 
 export interface TmdbMovieDetail {
@@ -123,6 +127,8 @@ function rankedCandidates(images: any[], kind: "backdrop" | "poster", thumbSize:
       fullUrl: `${IMG_BASE}/${fullSize}${img.file_path}`,
       kind,
       voteScore: score(img),
+      width: typeof img.width === "number" ? img.width : undefined,
+      height: typeof img.height === "number" ? img.height : undefined,
       aspectRatio: typeof img.aspect_ratio === "number" ? img.aspect_ratio : kind === "backdrop" ? 16 / 9 : 2 / 3,
     }));
 }
@@ -162,4 +168,57 @@ export async function getMovieDetail(id: number): Promise<TmdbMovieDetail> {
     backdrops,
     posters,
   };
+}
+
+// --- image sizes ---------------------------------------------------------------------------------
+// A calendar saves each movie's image list as it ranked on the day the card was made, but TMDB's
+// ranking drifts, so a saved image may no longer be among today's top picks. This looks sizes up
+// by path instead, over TMDB's complete list for the movie.
+
+const sizeCache = new Map<string, [number, number]>();
+const SAFE_PATH = /^\/[A-Za-z0-9_-]+\.(?:jpg|jpeg|png)$/;
+/** Images TMDB's list doesn't mention are measured from the file itself; bound the work one request can ask for. */
+const MAX_MEASURED = 8;
+
+export async function getImageSizes(movieId: number, paths: string[]): Promise<Record<string, [number, number]>> {
+  const wanted = [...new Set(paths)].filter((p) => SAFE_PATH.test(p)).slice(0, 80);
+  const out: Record<string, [number, number]> = {};
+  let unknown = wanted.filter((p) => {
+    const hit = sizeCache.get(p);
+    if (hit) out[p] = hit;
+    return !hit;
+  });
+  if (unknown.length === 0) return out;
+
+  const res = await fetch(`${TMDB_BASE}/movie/${movieId}/images?api_key=${apiKey()}`);
+  if (res.ok) {
+    const data = (await res.json()) as { backdrops?: any[]; posters?: any[] };
+    const listed = new Map<string, [number, number]>();
+    for (const img of [...(data.backdrops ?? []), ...(data.posters ?? [])]) {
+      if (typeof img.width === "number" && typeof img.height === "number") listed.set(img.file_path, [img.width, img.height]);
+    }
+    unknown = unknown.filter((p) => {
+      const hit = listed.get(p);
+      if (hit) {
+        sizeCache.set(p, hit);
+        out[p] = hit;
+      }
+      return !hit;
+    });
+  }
+
+  for (const p of unknown.slice(0, MAX_MEASURED)) {
+    try {
+      const file = await fetch(`${IMG_BASE}/original${p}`);
+      if (!file.ok) continue;
+      const meta = await sharp(Buffer.from(await file.arrayBuffer())).metadata();
+      if (meta.width && meta.height) {
+        sizeCache.set(p, [meta.width, meta.height]);
+        out[p] = [meta.width, meta.height];
+      }
+    } catch {
+      // leave it unsized
+    }
+  }
+  return out;
 }

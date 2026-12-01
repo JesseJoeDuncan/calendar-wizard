@@ -107,3 +107,36 @@ export function computeAutoRibbonTextFillPct(text: string, geom: RibbonTextGeome
 /** Unit vector perpendicular to the ribbon's 45° length axis — the single "text position" slider moves along this. */
 export const RIBBON_TEXT_PERP_X = -Math.SQRT1_2;
 export const RIBBON_TEXT_PERP_Y = Math.SQRT1_2;
+
+export interface RibbonLineLayout {
+  /** Index into the ribbon's `lines`. */
+  index: number;
+  fontSize: number;
+  /** Width of the rendered text including kerning (matches Konva's own measure). */
+  width: number;
+  /** Offset of this line's centre from the text block's centre, along the strip's thickness direction (px, before the 45° rotation). */
+  centerY: number;
+}
+
+/**
+ * Stacks the ribbon's non-empty lines across the strip: each line's centre sits `spacing` ×
+ * (average of the neighbouring font sizes) from the previous one, and the whole block is centred on
+ * the strip's centreline (before the single shared "Text position" nudge). Lines can have different
+ * sizes, so spacing follows the sizes involved rather than a fixed pitch.
+ */
+export function layoutRibbonLines(lines: { text: string; fontFamily: string; kerning: number; fillPct: number }[], stripWidth: number, spacing: number): RibbonLineLayout[] {
+  const shown = lines.map((l, index) => ({ l, index })).filter(({ l }) => l.text.trim().length > 0);
+  if (shown.length === 0) return [];
+  const sizes = shown.map(({ l }) => ribbonFontSizeFromFillPct(stripWidth, l.fillPct));
+  const centers: number[] = [0];
+  for (let k = 1; k < shown.length; k++) centers.push(centers[k - 1] + (spacing * (sizes[k - 1] + sizes[k])) / 2);
+  const top = centers[0] - sizes[0] / 2;
+  const bottom = centers[centers.length - 1] + sizes[sizes.length - 1] / 2;
+  const mid = (top + bottom) / 2;
+  return shown.map(({ l, index }, k) => ({
+    index,
+    fontSize: sizes[k],
+    width: measureTextWidth(l.text, sizes[k], l.fontFamily, "bold") + l.kerning * l.text.length,
+    centerY: centers[k] - mid,
+  }));
+}

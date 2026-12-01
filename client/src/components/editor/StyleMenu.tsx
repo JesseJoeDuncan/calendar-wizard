@@ -1,4 +1,5 @@
 import { SettingRow } from "../SettingRow";
+import { ColorRow } from "../PropertyRows";
 import { Icon } from "../Icon";
 import { applyPaletteToTheme } from "../../lib/colorPalette";
 import { TEXTURE_STYLE_OPTIONS } from "../../lib/textureTiles";
@@ -74,10 +75,7 @@ export function StyleMenu({ calendar, onChange, onClose, onOpenDefaultSettings }
       </CollapsibleSection>
 
       <CollapsibleSection title="Cards & Tags Shadow" icon="dropshadow">
-        <label className="drawer-field">
-          <span>Color</span>
-          <input type="color" value={theme.cardShadow.color} onChange={(e) => updateTheme({ cardShadow: { ...theme.cardShadow, color: e.target.value } })} />
-        </label>
+        <ColorRow label="Color" value={theme.cardShadow.color} defaultValue={defaults.cardShadow.color} onChange={(hex) => updateTheme({ cardShadow: { ...theme.cardShadow, color: hex } })} />
         <SettingRow
           label="Blur"
           icon="dropshadow"

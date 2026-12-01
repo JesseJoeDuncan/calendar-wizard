@@ -6,21 +6,10 @@
   min-width: 0;
 }
 
-.hex-color-swatch {
-  flex: none;
-  width: 1.7rem;
-  height: 1.7rem;
-  padding: 0;
-  border: 2px solid;
-  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
-  border-radius: var(--radius-sm);
-  background: none;
-  cursor: pointer;
-}
-
 .hex-color-text {
-  flex: 1;
-  min-width: 0;
+  flex: none;
+  /* "#rrggbb" is the longest value it can hold */
+  width: calc(7ch + 1.3rem);
   border: 2px solid;
   border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
   border-radius: var(--radius-sm);

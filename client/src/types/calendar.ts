@@ -5,6 +5,20 @@ export type MpaRating = "G" | "PG" | "PG-13" | "R" | "NC-17" | "NR";
 export type RibbonSize = "short" | "long";
 
 /** A colorized corner ribbon banner — see lib/ribbonGeometry.ts for how it's placed so its folded ends meet the card's top and right borders exactly. Layers in front of the entire card, unclipped. */
+/** The per-line formatting options that can be matched across lines. */
+export type RibbonLinkable = "fontFamily" | "color" | "kerning" | "fillPct";
+export type RibbonLinked = Record<RibbonLinkable, boolean>;
+
+/** One line of ribbon text and its own formatting. */
+export interface RibbonTextLine {
+  text: string;
+  fontFamily: string;
+  color: string;
+  kerning: number;
+  /** What % of the strip's thickness this line's font size is (the strip is the ribbon's width across its short axis) — auto-sizing suggests a value, the user can override 10-100. */
+  fillPct: number;
+}
+
 export interface RibbonElement {
   id: string;
   kind: "ribbon";
@@ -16,12 +30,12 @@ export interface RibbonElement {
   /** Small manual nudge (a few px) on top of the algorithmic corner placement — for when the automatic fold alignment reads a hair off. Moves the ribbon and its text together. */
   offsetX: number;
   offsetY: number;
-  text: string;
-  textColor: string;
-  textFontFamily: string;
-  textKerning: number;
-  /** What % of the strip's width the text's (angled) height fills — auto-sizing default is 85, user can override 10-100. */
-  textFillPct: number;
+  /** 1–3 lines of text stacked across the strip, each formatted independently. */
+  lines: RibbonTextLine[];
+  /** Distance between adjacent lines' centres as a multiple of their average font size (1 = lines just touch). Shared by all lines. */
+  lineSpacing: number;
+  /** Per formatting option: when on, changing it on one line changes it on every line ("matched"). Only an editing convenience — each line still stores its own values. */
+  linked: RibbonLinked;
   /** Small manual nudge along the axis perpendicular to the ribbon's length (the strip's own width direction) — the text's only position control, since its along-length placement is fully automatic. */
   textOffset: number;
 }
@@ -85,6 +99,9 @@ export interface ImageCandidate {
   kind: "backdrop" | "poster";
   voteScore: number;
   aspectRatio: number;
+  /** The image's full original size, px (TMDB's own numbers). Missing on candidates saved before this was recorded. */
+  width?: number;
+  height?: number;
 }
 
 export interface TitleTextStyle {

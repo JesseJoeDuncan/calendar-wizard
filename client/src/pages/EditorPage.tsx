@@ -16,6 +16,7 @@ import { api } from "../lib/api";
 import { computeAutoFitTitleText } from "../lib/autoFitText";
 import { calendarLabel } from "../lib/calendarLabel";
 import { ensureFontLoaded } from "../lib/fontLoader";
+import { migrateRibbon } from "../lib/ribbonLines";
 import { seedSeriesTextEffects } from "../lib/seriesTextEffects";
 import { duplicateCalendarById, renameCalendarById } from "../lib/calendarActions";
 import { DEFAULT_DATE_STYLE, DEFAULT_RATING_STYLE, DEFAULT_RUNTIME_STYLE, computeGeometry } from "../lib/calendarGeometry";
@@ -106,11 +107,8 @@ export function EditorPage() {
             dateVisible: t.dateVisible ?? true,
             runtimeVisible: t.runtimeVisible ?? true,
             customElements: t.customElements ?? [],
-            specialElements: (t.specialElements ?? []).map((e) =>
-              e.kind === "ribbon"
-                ? { ...e, offsetX: e.offsetX ?? 0, offsetY: e.offsetY ?? 0, textKerning: e.textKerning ?? 0, textFillPct: e.textFillPct ?? 85, textOffset: e.textOffset ?? 0 }
-                : e
-            ),
+            // Ribbons saved before multi-line text keep one text's settings on the ribbon itself; convert them to the one-line form.
+            specialElements: (t.specialElements ?? []).map((e) => (e.kind === "ribbon" ? migrateRibbon(e) : e)),
             image: t.image ? { ...t.image, rotation: t.image.rotation ?? 0, flipHorizontal: t.image.flipHorizontal ?? false, flipVertical: t.image.flipVertical ?? false } : t.image,
           })),
           theme: deepMergeDefaults(defaults, fetched.theme),

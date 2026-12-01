@@ -1,11 +1,11 @@
 import type Konva from "konva";
 import { useEffect, useRef } from "react";
-import { Image as KonvaImage, Text } from "react-konva";
+import { Group, Image as KonvaImage, Text } from "react-konva";
 import useImage from "use-image";
 import { makeColorizeFilter } from "../../lib/colorizeFilter";
 import { useCacheOptions } from "../../lib/exportRenderContext";
-import { computeRibbonPlacement, ribbonFontSizeFromFillPct, RIBBON_ASSETS, RIBBON_TEXT_PERP_X, RIBBON_TEXT_PERP_Y } from "../../lib/ribbonGeometry";
-import { measureTextWidth } from "../../lib/textMeasure";
+import { computeRibbonPlacement, layoutRibbonLines, RIBBON_ASSETS, RIBBON_TEXT_PERP_X, RIBBON_TEXT_PERP_Y } from "../../lib/ribbonGeometry";
+import { migrateRibbon } from "../../lib/ribbonLines";
 import type { RibbonElement } from "../../types/calendar";
 
 interface Props {
@@ -20,7 +20,8 @@ interface Props {
  * renders this outside the card's clipped content group), draped over the top-right corner so its
  * folded ends meet the card's own top and right borders exactly (lib/ribbonGeometry.ts).
  */
-export function RibbonElementNode({ ribbon, boxX, boxY, boxW }: Props) {
+export function RibbonElementNode({ ribbon: rawRibbon, boxX, boxY, boxW }: Props) {
+  const ribbon = migrateRibbon(rawRibbon); // tolerate a ribbon still in the old single-text shape
   const [img] = useImage(RIBBON_ASSETS[ribbon.size].src, "anonymous");
   const imgRef = useRef<Konva.Image>(null);
   const cacheOptions = useCacheOptions();
@@ -41,31 +42,36 @@ export function RibbonElementNode({ ribbon, boxX, boxY, boxW }: Props) {
   if (!ribbon.visible || !img) return null;
 
   const placement = computeRibbonPlacement(boxX, boxY, boxW, ribbon.size, ribbon.scale, ribbon.offsetX, ribbon.offsetY);
-  const fontSize = ribbonFontSizeFromFillPct(placement.stripWidth, ribbon.textFillPct);
-  const displayText = ribbon.text; // case is kept exactly as typed
-  // Matches Konva's own _getTextWidth formula (measureText + letterSpacing*length) so the manual
-  // centering below stays accurate at any kerning value.
-  const textWidth = fontSize ? measureTextWidth(displayText, fontSize, ribbon.textFontFamily, "bold") + ribbon.textKerning * displayText.length : 0;
+  // Lines are stacked across the strip's thickness, centred on its centreline, then the whole block is
+  // rotated 45° to lie along the ribbon. Text keeps exactly the case it was typed in.
+  const layout = layoutRibbonLines(ribbon.lines, placement.stripWidth, ribbon.lineSpacing);
 
   return (
     <>
       <KonvaImage ref={imgRef} image={img} x={placement.imgX} y={placement.imgY} width={placement.drawW} height={placement.drawH} listening={false} />
-      {ribbon.text && fontSize > 0 && (
-        <Text
-          x={placement.textCenterX + ribbon.textOffset * RIBBON_TEXT_PERP_X}
-          y={placement.textCenterY + ribbon.textOffset * RIBBON_TEXT_PERP_Y}
-          text={displayText}
-          fontFamily={ribbon.textFontFamily}
-          fontStyle="bold"
-          fontSize={fontSize}
-          fill={ribbon.textColor}
-          letterSpacing={ribbon.textKerning}
-          wrap="none"
-          offsetX={textWidth / 2}
-          offsetY={fontSize / 2}
-          rotation={45}
-          listening={false}
-        />
+      {layout.length > 0 && (
+        <Group x={placement.textCenterX + ribbon.textOffset * RIBBON_TEXT_PERP_X} y={placement.textCenterY + ribbon.textOffset * RIBBON_TEXT_PERP_Y} rotation={45} listening={false}>
+          {layout.map((l) => {
+            const line = ribbon.lines[l.index];
+            return (
+              <Text
+                key={l.index}
+                x={0}
+                y={l.centerY}
+                text={line.text}
+                fontFamily={line.fontFamily}
+                fontStyle="bold"
+                fontSize={l.fontSize}
+                fill={line.color}
+                letterSpacing={line.kerning}
+                wrap="none"
+                offsetX={l.width / 2}
+                offsetY={l.fontSize / 2}
+                listening={false}
+              />
+            );
+          })}
+        </Group>
       )}
     </>
   );

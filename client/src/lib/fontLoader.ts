@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { GOOGLE_FONTS, type GoogleFont } from "./googleFonts";
 import type { Calendar } from "../types/calendar";
+import { migrateRibbon } from "./ribbonLines";
 
 /** The three fonts bundled with the app itself (see fonts.css) — always available, listed first in every picker. */
 export const BUILTIN_FONTS = ["Futura Wizard", "Futura Wizard Condensed", "Market Deco"];
@@ -108,7 +109,7 @@ export function collectCalendarFonts(calendar: Calendar): string[] {
   calendar.titles.forEach((t) => {
     t.customElements?.forEach((e) => add(e.fontFamily));
     t.specialElements?.forEach((e) => {
-      if (e.kind === "ribbon") add(e.textFontFamily);
+      if (e.kind === "ribbon") migrateRibbon(e).lines.forEach((l) => add(l.fontFamily));
     });
   });
   return [...set].filter((f) => googleByFamily.has(f)).sort();

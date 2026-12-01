@@ -3,7 +3,8 @@
   background: var(--surface-2);
   padding: 0.9rem 1rem;
   overflow-y: auto;
-  width: 300px;
+  /* wide enough for four columns of image thumbnails plus their resolution-score icons */
+  width: 344px;
   flex: none;
 }
 
@@ -56,6 +57,15 @@
   font-size: 0.82rem;
 }
 
+/* Value boxes that only ever hold a short value shouldn't stretch across the panel. */
+.field-input-fit {
+  width: auto;
+}
+
+.field-input-short {
+  width: calc(4ch + 2.2rem); /* up to four digits, plus the spinner */
+}
+
 .field-row {
   display: flex;
   gap: 0.6rem;
@@ -79,6 +89,19 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.35rem;
+}
+
+/* One grid cell: the resolution-score icon, then its thumbnail, with only a sliver between. */
+.img-cell {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  min-width: 0;
+}
+
+.img-cell .img-opt {
+  flex: 1;
+  min-width: 0;
 }
 
 .img-opt {
