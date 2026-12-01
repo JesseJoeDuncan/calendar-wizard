@@ -1,17 +1,13 @@
 /**
- * A minimal single-page, single-image PDF writer. It exists because the export needs a true CMYK
- * option (jsPDF can only embed RGB/grey images): the page is one full-bleed image XObject, stored
- * either as a ready-made JPEG (DCTDecode, RGB) or as raw deflated samples (FlateDecode, RGB/CMYK).
- * Pure functions on bytes — no DOM — so it can be exercised outside the browser.
+ * A minimal single-page, single-image PDF writer: the page is one full-bleed RGB image, stored as a
+ * ready-made JPEG (DCTDecode). Pure functions on bytes — no DOM — so it can be exercised outside the browser.
  */
 
 export interface PdfImage {
-  /** Pixel dimensions of the image data. */
+  /** Pixel dimensions of the JPEG. */
   width: number;
   height: number;
-  colorSpace: "DeviceRGB" | "DeviceCMYK";
-  /** DCTDecode: `data` is a complete JPEG file. FlateDecode: `data` is zlib-compressed raw samples. */
-  filter: "DCTDecode" | "FlateDecode";
+  /** A complete JPEG file. */
   data: Uint8Array;
 }
 
@@ -60,7 +56,7 @@ export function buildImagePdf(img: PdfImage, page: PdfPage): Uint8Array {
 
   beginObject(4);
   push(
-    `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /${img.colorSpace} /BitsPerComponent 8 /Filter /${img.filter} /Length ${img.data.length} >>\nstream\n`
+    `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.data.length} >>\nstream\n`
   );
   push(img.data);
   push("\nendstream\nendobj\n");
@@ -83,45 +79,6 @@ export function buildImagePdf(img: PdfImage, page: PdfPage): Uint8Array {
   for (const c of chunks) {
     out.set(c, at);
     at += c.length;
-  }
-  return out;
-}
-
-/** zlib-compresses bytes — the exact format PDF's FlateDecode expects. Uses the browser's (and Node's) built-in CompressionStream. */
-export async function deflate(data: Uint8Array): Promise<Uint8Array> {
-  const stream = new Blob([data as BlobPart]).stream().pipeThrough(new CompressionStream("deflate"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
-/**
- * Converts RGBA pixels (as from canvas getImageData) to interleaved 8-bit CMYK, 255 = full ink.
- * A plain, profile-less conversion: K takes the darkness of the brightest channel and C/M/Y carry
- * the remaining color (so neutral greys and blacks print in black ink alone). Semi-transparent
- * pixels are composited over white first, as paper would show.
- */
-export function rgbaToCmyk(rgba: Uint8ClampedArray | Uint8Array, pixelCount: number): Uint8Array {
-  const out = new Uint8Array(pixelCount * 4);
-  for (let i = 0, j = 0; i < pixelCount; i++, j += 4) {
-    const a = rgba[j + 3];
-    let r = rgba[j];
-    let g = rgba[j + 1];
-    let b = rgba[j + 2];
-    if (a < 255) {
-      const inv = 255 - a;
-      r = (r * a + 255 * inv) / 255;
-      g = (g * a + 255 * inv) / 255;
-      b = (b * a + 255 * inv) / 255;
-    }
-    const max = Math.max(r, g, b);
-    const o = i * 4;
-    if (max <= 0) {
-      out[o + 3] = 255; // pure black: K only
-    } else {
-      out[o] = Math.round(((max - r) / max) * 255);
-      out[o + 1] = Math.round(((max - g) / max) * 255);
-      out[o + 2] = Math.round(((max - b) / max) * 255);
-      out[o + 3] = Math.round(255 - max);
-    }
   }
   return out;
 }

@@ -168,26 +168,6 @@
   height: 9px;
 }
 
-.ex-radio {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.55rem;
-  padding: 0.25rem 0;
-  font-size: 0.84rem;
-  cursor: pointer;
-}
-
-.ex-radio input {
-  margin-top: 0.2rem;
-  accent-color: var(--accent);
-}
-
-.ex-radio small {
-  display: block;
-  font-size: 0.72rem;
-  color: var(--text-muted);
-}
-
 .ex-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

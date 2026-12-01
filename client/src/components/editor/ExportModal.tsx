@@ -18,7 +18,6 @@ import {
   pixelSize,
   renderStageCanvas,
   sanitizeFilename,
-  type PdfColorMode,
   type ProjectAssets,
 } from "../../lib/exportEngine";
 import type { CalendarLayout } from "../../lib/layoutEngine";
@@ -56,7 +55,6 @@ export function ExportModal({ calendar, layout, geometry, onClose, onExported }:
   const [selected, setSelected] = useState<Set<FileType>>(() => new Set(DEFAULT_SELECTED));
   const [dpi, setDpi] = useState<number>(DEFAULT_EXPORT_DPI);
   const [jpgQuality, setJpgQuality] = useState<number>(DEFAULT_JPG_QUALITY);
-  const [pdfColor, setPdfColor] = useState<PdfColorMode>("rgb");
   const [version, setVersion] = useState<number>(() => (calendar.lastExportVersion ?? 0) + 1);
   const [customName, setCustomName] = useState<string | null>(null);
 
@@ -109,7 +107,7 @@ export function ExportModal({ calendar, layout, geometry, onClose, onExported }:
         case "png":
           return cached(`png:${dpi}`, () => buildPngBlob(getCanvas(), dpi));
         case "pdf":
-          return cached(`pdf:${dpi}:${pdfColor}`, () => buildPdfBlob(getCanvas(), pdfColor, cleanName));
+          return cached(`pdf:${dpi}`, () => buildPdfBlob(getCanvas(), cleanName));
         case "calwiz":
           return cached(`calwiz:${version}`, async () => {
             assetsRef.current ??= loadProjectAssets(calendar);
@@ -117,7 +115,7 @@ export function ExportModal({ calendar, layout, geometry, onClose, onExported }:
           });
       }
     },
-    [cached, calendar, cleanName, dpi, getCanvas, jpgQuality, pdfColor, version]
+    [cached, calendar, cleanName, dpi, getCanvas, jpgQuality, version]
   );
 
   // ---- live size estimates ------------------------------------------------------------------
@@ -151,7 +149,7 @@ export function ExportModal({ calendar, layout, geometry, onClose, onExported }:
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedKey, dpi, jpgQuality, pdfColor, stageReady, getBlob]);
+  }, [selectedKey, dpi, jpgQuality, stageReady, getBlob]);
 
   // Numbers measured at another resolution mean nothing now.
   useEffect(() => {
@@ -265,25 +263,6 @@ export function ExportModal({ calendar, layout, geometry, onClose, onExported }:
                         <span key={q} className={q === jpgQuality ? "cur" : ""} />
                       ))}
                     </div>
-                  </div>
-                )}
-
-                {t.id === "pdf" && selected.has("pdf") && (
-                  <div className="ex-sub">
-                    <label className="ex-radio">
-                      <input type="radio" name="pdf-color" checked={pdfColor === "rgb"} onChange={() => setPdfColor("rgb")} disabled={!!exporting} />
-                      <span>
-                        RGB (optimized for screens)
-                        <small>Smaller file; best for viewing and sharing on screens.</small>
-                      </span>
-                    </label>
-                    <label className="ex-radio">
-                      <input type="radio" name="pdf-color" checked={pdfColor === "cmyk"} onChange={() => setPdfColor("cmyk")} disabled={!!exporting} />
-                      <span>
-                        CMYK (optimized for printing)
-                        <small>Converted to ink values for print. Larger file; a simple conversion with no color profile.</small>
-                      </span>
-                    </label>
                   </div>
                 )}
               </div>

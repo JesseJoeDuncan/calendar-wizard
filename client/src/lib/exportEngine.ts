@@ -1,7 +1,7 @@
 import type Konva from "konva";
 import type { Calendar } from "../types/calendar";
 import { setJpegDpi, setPngDpi } from "./imageMeta";
-import { buildImagePdf, deflate, rgbaToCmyk } from "./pdfWriter";
+import { buildImagePdf } from "./pdfWriter";
 
 /** The editor's canvas is 850×1100 units = a US Letter page at 100 DPI; exports scale that up. */
 export const SOURCE_DPI = 100;
@@ -14,10 +14,8 @@ export const PAGE_H_IN = 11;
 export const JPG_QUALITY_STEPS = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100] as const;
 /** At 300 DPI the top step gives a ~6 MB file (95 is only ~2 MB), so 100 is the default for print-ready output. */
 export const DEFAULT_JPG_QUALITY = 100;
-/** RGB PDFs embed the page as a JPEG at this quality: visually clean, a fraction of the lossless size. */
+/** The PDF embeds the page as a JPEG at this quality: visually clean, a fraction of the lossless size. */
 export const PDF_RGB_JPEG_QUALITY = 95;
-
-export type PdfColorMode = "rgb" | "cmyk";
 
 export function pixelSize(dpi: number): { w: number; h: number } {
   return { w: Math.round(PAGE_W_IN * dpi), h: Math.round(PAGE_H_IN * dpi) };
@@ -48,22 +46,14 @@ export async function buildPngBlob(canvas: HTMLCanvasElement, dpi: number): Prom
 }
 
 /**
- * RGB: the page image is stored as a high-quality JPEG (small, ideal for screens).
- * CMYK: the pixels are converted to CMYK ink values and stored losslessly (larger, for print). The
- * conversion is a plain formula with no ICC profile, so a print shop's workflow may still re-map colors.
+ * The PDF is a single Letter page holding the calendar as one full-bleed RGB image, stored as a
+ * high-quality JPEG (small, and the colours stay exactly as on screen). Colour conversion for
+ * printing is left to the printer's own driver, which knows its own toner/ink profile.
  */
-export async function buildPdfBlob(canvas: HTMLCanvasElement, mode: PdfColorMode, title: string): Promise<Blob> {
-  const page = { widthIn: PAGE_W_IN, heightIn: PAGE_H_IN, title };
-  if (mode === "rgb") {
-    const jpeg = new Uint8Array(await (await canvasToBlob(canvas, "image/jpeg", PDF_RGB_JPEG_QUALITY / 100)).arrayBuffer());
-    return new Blob([buildImagePdf({ width: canvas.width, height: canvas.height, colorSpace: "DeviceRGB", filter: "DCTDecode", data: jpeg }, page) as BlobPart], { type: "application/pdf" });
-  }
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Couldn't read the rendered page.");
-  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-  const cmyk = rgbaToCmyk(pixels, canvas.width * canvas.height);
-  const compressed = await deflate(cmyk);
-  return new Blob([buildImagePdf({ width: canvas.width, height: canvas.height, colorSpace: "DeviceCMYK", filter: "FlateDecode", data: compressed }, page) as BlobPart], { type: "application/pdf" });
+export async function buildPdfBlob(canvas: HTMLCanvasElement, title: string): Promise<Blob> {
+  const jpeg = new Uint8Array(await (await canvasToBlob(canvas, "image/jpeg", PDF_RGB_JPEG_QUALITY / 100)).arrayBuffer());
+  const pdf = buildImagePdf({ width: canvas.width, height: canvas.height, data: jpeg }, { widthIn: PAGE_W_IN, heightIn: PAGE_H_IN, title });
+  return new Blob([pdf as BlobPart], { type: "application/pdf" });
 }
 
 // ---- project file (.calwiz) ---------------------------------------------------------------------
