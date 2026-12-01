@@ -4,6 +4,8 @@
  *
  *   node dist/scripts/upgradeCutouts.js            dry run — reports what it WOULD do, changes nothing
  *   node dist/scripts/upgradeCutouts.js --apply    does it (after backing up calendars + cut-out history)
+ *   ... --apply --limit 3                          builds at most 3 new files per run, then stops (re-run until done).
+ *                                                  Use on small servers: memory is returned to the OS between runs.
  *
  * Run from the server directory (paths are relative to ./data). Safe to re-run: upgraded cut-outs are
  * skipped, and each upgraded cut-out remembers its original file in `originalImageUrl`.
@@ -19,10 +21,16 @@ import { getCutoutHistory, replaceCutoutHistoryUrl } from "../lib/cutoutHistory.
 import { CACHE_DIR, compositeRegions, orientedSize, readHiResSourceBytes, readSourceBytes, refineFromMask, verifyPairing } from "../lib/cutoutRefine.js";
 
 const APPLY = process.argv.includes("--apply");
+const LIMIT = (() => {
+  const i = process.argv.indexOf("--limit");
+  const n = i >= 0 ? Number(process.argv[i + 1]) : Infinity;
+  return Number.isFinite(n) && n > 0 ? n : Infinity;
+})();
+let generated = 0; // new files built by this run, for --limit
 const CAL_DIR = path.resolve("data/calendars");
 const HISTORY_DIR = path.resolve("data/cutout-history");
 
-type Outcome = { status: "upgrade"; newUrl: string; how: string; bytes?: number } | { status: "skip"; reason: string } | { status: "fail"; reason: string };
+type Outcome = { status: "upgrade"; newUrl: string; how: string; bytes?: number } | { status: "skip"; reason: string } | { status: "deferred" } | { status: "fail"; reason: string };
 
 const memo = new Map<string, Promise<Outcome>>();
 
@@ -53,6 +61,8 @@ async function upgradeOne(cutoutUrl: string, sourceUrl: string): Promise<Outcome
     try {
       bytes = (await readFile(file)).length; // already built (e.g. same cut-out shared by duplicated calendars)
     } catch {
+      if (generated >= LIMIT) return { status: "deferred" }; // over this run's budget: leave it for the next run
+      generated++;
       const hi = await readHiResSourceBytes(sourceUrl);
       let png: Buffer;
       if (useRegions) {
@@ -65,7 +75,6 @@ async function upgradeOne(cutoutUrl: string, sourceUrl: string): Promise<Outcome
       await writeFile(file, png);
       bytes = png.length;
     }
-    await replaceCutoutHistoryUrl(sourceUrl, cutoutUrl, newUrl);
     return { status: "upgrade", newUrl, how, bytes };
   } catch (err) {
     return { status: "fail", reason: err instanceof Error ? err.message : String(err) };
@@ -99,11 +108,12 @@ async function main() {
   sharp.concurrency(1);
   console.log(APPLY ? "APPLY mode — calendars will be modified." : "DRY RUN — nothing will be changed (use --apply to do it).");
 
-  const counts = { upgraded: 0, already: 0, skipped: 0, failed: 0, calendarsChanged: 0 };
+  const counts = { upgraded: 0, already: 0, skipped: 0, deferred: 0, failed: 0, calendarsChanged: 0 };
   const files = (await readdir(CAL_DIR)).filter((f) => f.endsWith(".json")).sort();
   for (const file of files) {
     const cal = JSON.parse(await readFile(path.join(CAL_DIR, file), "utf-8"));
     let changed = false;
+    const historyUpdates: { sourceUrl: string; oldUrl: string; newUrl: string }[] = [];
     for (const title of cal.titles ?? []) {
       for (const el of title.specialElements ?? []) {
         if (el.kind !== "cutout") continue;
@@ -126,10 +136,14 @@ async function main() {
           counts.upgraded++;
           console.log(`  ${label} ${APPLY ? "UPGRADED" : "would upgrade"}: ${result.how}${result.bytes ? ` (${(result.bytes / 1e6).toFixed(1)} MB)` : ""}`);
           if (APPLY) {
+            historyUpdates.push({ sourceUrl: src, oldUrl: el.imageUrl, newUrl: result.newUrl });
             el.originalImageUrl = el.imageUrl;
             el.imageUrl = result.newUrl;
             changed = true;
           }
+        } else if (result.status === "deferred") {
+          counts.deferred++;
+          console.log(`  ${label} deferred (run again to continue)`);
         } else if (result.status === "skip") {
           counts.skipped++;
           console.log(`  ${label} SKIP ${result.reason}`);
@@ -142,10 +156,11 @@ async function main() {
     if (changed) {
       counts.calendarsChanged++;
       await writeFile(path.join(CAL_DIR, file), JSON.stringify(cal, null, 2), "utf-8"); // updatedAt deliberately untouched
+      for (const u of historyUpdates) await replaceCutoutHistoryUrl(u.sourceUrl, u.oldUrl, u.newUrl);
     }
   }
   if (backupPromise) console.log("\nBackup of the original calendars and cut-out history:", await backupPromise);
-  console.log(`\n${APPLY ? "Done" : "Dry run complete"}: ${counts.upgraded} ${APPLY ? "upgraded" : "to upgrade"}, ${counts.already} already full-res, ${counts.skipped} skipped, ${counts.failed} failed${APPLY ? `, ${counts.calendarsChanged} calendar file(s) rewritten` : ""}.`);
+  console.log(`\n${APPLY ? "Done" : "Dry run complete"}: ${counts.upgraded} ${APPLY ? "upgraded" : "to upgrade"}, ${counts.already} already full-res, ${counts.skipped} skipped, ${counts.deferred} deferred, ${counts.failed} failed${APPLY ? `, ${counts.calendarsChanged} calendar file(s) rewritten` : ""}.`);
 }
 
 main().catch((err) => {
