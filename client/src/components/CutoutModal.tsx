@@ -129,9 +129,16 @@ export function CutoutModal({ sourceUrl, onClose, onAdd }: Props) {
     if (mode === "manual" && regions.length > 0 && img) {
       setBusy(true);
       try {
-        const blob = await compositeCutout(img, regions);
-        const file = new File([blob], "cutout.png", { type: "image/png" });
-        const { url } = await api.uploadImage(file);
+        // Preferred: the server re-cuts the outlines from the full-size photo (sharp at print resolution).
+        // Fallback: composite from the editor's smaller working copy right here, as before.
+        let url: string;
+        try {
+          ({ url } = await api.manualCutout(sourceUrl, regions, img.naturalWidth, img.naturalHeight));
+        } catch (serverErr) {
+          console.warn("Server-side cut-out failed; compositing in the browser instead", serverErr);
+          const blob = await compositeCutout(img, regions);
+          ({ url } = await api.uploadImage(new File([blob], "cutout.png", { type: "image/png" })));
+        }
         api
           .addCutoutHistory(sourceUrl, { url, kind: "manual", regions })
           .then((r) => setHistory(r.entries))

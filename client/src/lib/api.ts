@@ -100,6 +100,16 @@ export const api = {
       })
     ),
 
+  /** Manual (lasso) cut-out: the server re-cuts the drawn outlines from the full-size photo. Regions/width/height are in the editor's working-copy pixel space. */
+  manualCutout: (sourceUrl: string, regions: CutoutRegion[], width: number, height: number) =>
+    json<{ url: string }>(
+      fetch("/api/cutout/manual", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sourceUrl, regions, width, height }),
+      })
+    ),
+
   getCutoutHistory: (sourceUrl: string) => json<{ entries: CutoutHistoryEntry[] }>(fetch(`/api/cutout/history?url=${encodeURIComponent(sourceUrl)}`)),
 
   addCutoutHistory: (sourceUrl: string, entry: { url: string; kind: "auto" | "manual"; regions?: CutoutRegion[] }) =>

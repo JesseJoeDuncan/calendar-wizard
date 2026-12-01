@@ -3,7 +3,11 @@ import multer from "multer";
 import path from "node:path";
 import { autoCutoutFromUrl, cutoutFromSource } from "../lib/cutout.js";
 import { getRemoveBgUsage } from "../lib/removeBgUsage.js";
+import { createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
 import { addCutoutHistoryEntry, getCutoutHistory } from "../lib/cutoutHistory.js";
+import { compositeRegions, readHiResSourceBytes, type CutoutRegion } from "../lib/cutoutRefine.js";
+import { uploadsDir } from "./images.js";
 
 export const cutoutRouter = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 15 * 1024 * 1024 } });
@@ -38,6 +42,30 @@ cutoutRouter.post("/history", async (req, res) => {
   }
   const entries = await addCutoutHistoryEntry(sourceUrl, { url, kind, regions });
   res.json({ entries });
+});
+
+// Manual (lasso) cut-outs: the client sends the outlines it drew (in the editor's working-copy pixels)
+// and the server re-cuts them from the full-size photo, so the result matches the photo's sharpness.
+cutoutRouter.post("/manual", async (req, res) => {
+  const { sourceUrl, regions, width, height } = req.body as { sourceUrl?: string; regions?: CutoutRegion[]; width?: number; height?: number };
+  const validRegions =
+    Array.isArray(regions) &&
+    regions.length > 0 &&
+    regions.every((r) => (r.mode === "add" || r.mode === "subtract") && Array.isArray(r.points) && r.points.length >= 6 && r.points.length <= 200000 && r.points.every((n) => Number.isFinite(n)));
+  if (!sourceUrl || !validRegions || !Number.isFinite(width) || !Number.isFinite(height) || width! <= 0 || height! <= 0) {
+    res.status(400).json({ error: "Missing or invalid sourceUrl, regions, width, or height" });
+    return;
+  }
+  try {
+    const png = await compositeRegions(await readHiResSourceBytes(sourceUrl), regions!, width!, height!);
+    await mkdir(uploadsDir(), { recursive: true });
+    const name = `${createHash("sha1").update(png).digest("hex")}.png`;
+    await writeFile(path.join(uploadsDir(), name), png);
+    res.json({ url: `/uploads/${name}` });
+  } catch (err) {
+    console.error(err);
+    res.status(502).json({ error: "Manual cutout failed" });
+  }
 });
 
 cutoutRouter.post("/auto", async (req, res) => {

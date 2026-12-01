@@ -1,12 +1,10 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { uploadsDir } from "../routes/images.js";
 import { cutoutWithSam2 } from "./sam2.js";
 import { getRemoveBgUsage, incrementRemoveBgUsage, type RemoveBgUsage } from "./removeBgUsage.js";
-import { addCutoutHistoryEntry, type CutoutHistoryEntry } from "./cutoutHistory.js";
-
-const CACHE_DIR = path.resolve("data/cache/images");
+import { addCutoutHistoryEntry, replaceCutoutHistoryUrl, type CutoutHistoryEntry } from "./cutoutHistory.js";
+import { CACHE_DIR, readHiResSourceBytes, readSourceBytes, refineFromMask } from "./cutoutRefine.js";
 
 async function ensureCacheDir() {
   await mkdir(CACHE_DIR, { recursive: true });
@@ -14,19 +12,6 @@ async function ensureCacheDir() {
 
 function hashKey(input: string): string {
   return createHash("sha1").update(input).digest("hex");
-}
-
-/** Reads bytes for a source that may be a fetchable absolute URL, or a path served locally by this same server (e.g. "/uploads/xxx.jpg") that fetch() can't resolve without a base. */
-async function readSourceBytes(url: string): Promise<Buffer> {
-  if (url.startsWith("/uploads/")) {
-    return readFile(path.join(uploadsDir(), path.basename(url)));
-  }
-  if (url.startsWith("/cache-images/")) {
-    return readFile(path.join(CACHE_DIR, path.basename(url)));
-  }
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to fetch source image: ${res.status}`);
-  return Buffer.from(await res.arrayBuffer());
 }
 
 async function removeBgFromBuffer(buffer: Buffer): Promise<Buffer> {
@@ -95,21 +80,44 @@ export function cutoutCacheDir(): string {
 export async function autoCutoutFromUrl(url: string): Promise<{ cutoutUrl: string; usage: RemoveBgUsage; history: CutoutHistoryEntry[] }> {
   await ensureCacheDir();
   const key = hashKey(`removebg:${url}`);
-  const filePath = path.join(CACHE_DIR, `${key}.png`);
-  const cutoutUrl = `/cache-images/${path.basename(filePath)}`;
+  const rawName = `${key}.png`;
+  const rawUrl = `/cache-images/${rawName}`;
 
+  // 1. remove.bg's own result (small — free-tier previews are ~0.25 megapixels). Metered only on a real API call.
+  let raw: Buffer;
+  let usage: RemoveBgUsage | null = null;
   try {
-    await readFile(filePath);
-    const history = await addCutoutHistoryEntry(url, { url: cutoutUrl, kind: "auto" });
-    return { cutoutUrl, usage: await getRemoveBgUsage(), history };
+    raw = await readFile(path.join(CACHE_DIR, rawName));
   } catch {
-    // not cached yet
+    raw = await removeBgFromBuffer(await readSourceBytes(url));
+    await writeFile(path.join(CACHE_DIR, rawName), raw);
+    usage = await incrementRemoveBgUsage();
   }
 
-  const inputBuffer = await readSourceBytes(url);
-  const cutoutBuffer = await removeBgFromBuffer(inputBuffer);
-  await writeFile(filePath, cutoutBuffer);
-  const usage = await incrementRemoveBgUsage();
+  // 2. Keep only its SHAPE and re-cut the full-size photo with it, so the cut-out is as sharp as the photo.
+  //    (Costs nothing extra; if anything goes wrong the raw result is used as before.)
+  const cutoutUrl = await ensureRefinedAuto(url, key, raw, rawUrl);
+
+  await replaceCutoutHistoryUrl(url, rawUrl, cutoutUrl); // older history entries pointing at the small version now show the sharp one
   const history = await addCutoutHistoryEntry(url, { url: cutoutUrl, kind: "auto" });
-  return { cutoutUrl, usage, history };
+  return { cutoutUrl, usage: usage ?? (await getRemoveBgUsage()), history };
+}
+
+async function ensureRefinedAuto(sourceUrl: string, key: string, raw: Buffer, rawUrl: string): Promise<string> {
+  const name = `refined-${key}.png`;
+  const file = path.join(CACHE_DIR, name);
+  try {
+    await readFile(file);
+    return `/cache-images/${name}`;
+  } catch {
+    // not built yet
+  }
+  try {
+    const refined = await refineFromMask(raw, await readHiResSourceBytes(sourceUrl));
+    await writeFile(file, refined);
+    return `/cache-images/${name}`;
+  } catch (err) {
+    console.error("Cutout refinement failed; using remove.bg's original result", err);
+    return rawUrl;
+  }
 }

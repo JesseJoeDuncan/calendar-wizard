@@ -33,6 +33,18 @@ async function writeHistory(sourceUrl: string, entries: CutoutHistoryEntry[]): P
   await writeFile(historyFile(sourceUrl), JSON.stringify(entries));
 }
 
+/** Points an existing entry at a new cutout file (e.g. the full-resolution version replacing a low-res one), dropping any duplicate that results. */
+export async function replaceCutoutHistoryUrl(sourceUrl: string, oldUrl: string, newUrl: string): Promise<void> {
+  const entries = await getCutoutHistory(sourceUrl);
+  if (!entries.some((e) => e.url === oldUrl)) return;
+  const updated: CutoutHistoryEntry[] = [];
+  for (const e of entries) {
+    const next = e.url === oldUrl ? { ...e, url: newUrl } : e;
+    if (!updated.some((u) => u.url === next.url)) updated.push(next);
+  }
+  await writeHistory(sourceUrl, updated);
+}
+
 /** Appends a new history entry, unless an entry with the exact same cutout URL is already recorded (e.g. a remove.bg cache hit reusing a prior result). Returns the full updated list either way. */
 export async function addCutoutHistoryEntry(sourceUrl: string, entry: Omit<CutoutHistoryEntry, "id" | "createdAt">): Promise<CutoutHistoryEntry[]> {
   const entries = await getCutoutHistory(sourceUrl);

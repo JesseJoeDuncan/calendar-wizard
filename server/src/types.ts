@@ -40,6 +40,8 @@ export interface CutoutElement {
   kind: "cutout";
   visible: boolean;
   imageUrl: string;
+  /** Set when imageUrl was upgraded to a full-resolution version: the original (low-res) file, kept so the upgrade can be undone. */
+  originalImageUrl?: string;
   opacity: number;
   occludeDate: boolean;
   occludeTitle: boolean;
